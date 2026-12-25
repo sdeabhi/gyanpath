@@ -30,6 +30,7 @@ return [
         'media' => 'मीडिया लाइब्रेरी',
         'localization' => 'स्थानीयकरण',
         'settings' => 'सेटिंग्स',
+        'api_docs' => 'एपीआई डॉक्स (Swagger)',
     ],
 
     'dashboard' => [

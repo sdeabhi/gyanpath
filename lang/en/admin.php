@@ -30,6 +30,7 @@ return [
         'media' => 'Media Library',
         'localization' => 'Localization',
         'settings' => 'Settings',
+        'api_docs' => 'API Docs (Swagger)',
     ],
 
     'dashboard' => [
