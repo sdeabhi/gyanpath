@@ -11,6 +11,11 @@
         <priority>0.8</priority>
     </url>
     <url>
+        <loc>{{ route('subjects.index') }}</loc>
+        <changefreq>weekly</changefreq>
+        <priority>0.9</priority>
+    </url>
+    <url>
         <loc>{{ route('quizzes.index') }}</loc>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>

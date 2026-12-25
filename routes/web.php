@@ -18,6 +18,7 @@ Route::get('/locale/{locale}', LocaleController::class)->name('locale.switch');
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
 Route::get('/categories/{category:slug}', [CategoryController::class, 'show'])->name('categories.show');
 
+Route::get('/subjects', [SubjectController::class, 'index'])->name('subjects.index');
 Route::get('/subjects/{subject:slug}', [SubjectController::class, 'show'])->name('subjects.show');
 Route::get('/subjects/{subject:slug}/{chapter:slug}', [ChapterController::class, 'show'])->name('chapters.show');
 
