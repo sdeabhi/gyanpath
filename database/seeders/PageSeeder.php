@@ -4,10 +4,14 @@ namespace Database\Seeders;
 
 use App\Enums\ContentStatus;
 use App\Models\Page;
+use Database\Seeders\Concerns\SeedsSafely;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class PageSeeder extends Seeder
 {
+    use SeedsSafely;
+
     public function run(): void
     {
         $pages = [
@@ -73,18 +77,34 @@ class PageSeeder extends Seeder
             ],
         ];
 
-        foreach ($pages as $page) {
-            Page::query()->updateOrCreate(
-                ['slug' => $page['slug']],
-                [
-                    ...$page,
-                    'meta_title_en' => $page['title_en'],
-                    'meta_title_hi' => $page['title_hi'],
-                    'meta_description_en' => $page['description_en'],
-                    'meta_description_hi' => $page['description_hi'],
-                    'status' => ContentStatus::Published->value,
-                ]
-            );
-        }
+        $fillIfBlank = [
+            'title_hi',
+            'description_en',
+            'description_hi',
+            'content_en',
+            'content_hi',
+            'meta_title_en',
+            'meta_title_hi',
+            'meta_description_en',
+            'meta_description_hi',
+        ];
+
+        DB::transaction(function () use ($pages, $fillIfBlank): void {
+            foreach ($pages as $page) {
+                $this->seedRecordSafely(
+                    Page::class,
+                    ['slug' => $page['slug']],
+                    [
+                        ...$page,
+                        'meta_title_en' => $page['title_en'],
+                        'meta_title_hi' => $page['title_hi'],
+                        'meta_description_en' => $page['description_en'],
+                        'meta_description_hi' => $page['description_hi'],
+                        'status' => ContentStatus::Published->value,
+                    ],
+                    $fillIfBlank,
+                );
+            }
+        });
     }
 }
