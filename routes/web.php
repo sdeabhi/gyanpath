@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ApiDocsController;
 use App\Http\Controllers\Frontend\CategoryController;
 use App\Http\Controllers\Frontend\ChapterController;
 use App\Http\Controllers\Frontend\HomeController;
@@ -29,6 +30,9 @@ Route::get('/quizzes/{quiz:slug}', [QuizController::class, 'show'])->name('quizz
 
 Route::get('/search', SearchController::class)->name('search');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+
+Route::get('/api/docs', [ApiDocsController::class, 'index'])->name('api.docs');
+Route::get('/api/openapi.json', [ApiDocsController::class, 'spec'])->name('api.openapi');
 
 Route::controller(PageController::class)->group(function (): void {
     Route::get('/about', 'show')->defaults('page', 'about')->name('pages.about');
