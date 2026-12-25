@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\TopicRequest;
 use App\Models\Chapter;
 use App\Models\Topic;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -14,12 +15,16 @@ class TopicController extends Controller
 {
     use InteractsWithAdminCrud;
 
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         $query = Topic::query()->ordered()->with('chapter.subject')->withCount('lessons');
         $records = $this->applyIndexFilters($query, $request, ['title_en', 'title_hi', 'slug'])
             ->paginate($this->perPage())
             ->withQueryString();
+
+        if ($request->wantsJson()) {
+            return $this->respondPaginated($request, $records, __('admin.nav.topics'), []);
+        }
 
         $rows = $records->getCollection()->map(fn (Topic $item): array => [
             'primary' => $item->title_en,
@@ -100,7 +105,7 @@ class TopicController extends Controller
             ->ordered()
             ->get()
             ->mapWithKeys(fn (Chapter $chapter): array => [
-                $chapter->id => ($chapter->subject ? "{$chapter->subject->name_en} — " : '') . $chapter->title_en,
+                $chapter->id => ($chapter->subject ? "{$chapter->subject->name_en} — " : '').$chapter->title_en,
             ])
             ->all();
     }

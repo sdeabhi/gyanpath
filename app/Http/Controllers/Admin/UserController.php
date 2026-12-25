@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UserRequest;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -14,12 +15,16 @@ class UserController extends Controller
 {
     use InteractsWithAdminCrud;
 
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         $query = User::query()->latest('id');
         $records = $this->applyIndexFilters($query, $request, ['name', 'email'], hasStatus: false)
             ->paginate($this->perPage())
             ->withQueryString();
+
+        if ($request->wantsJson()) {
+            return $this->respondPaginated($request, $records, __('admin.nav.users'), []);
+        }
 
         $rows = $records->getCollection()->map(fn (User $item): array => [
             'primary' => $item->name,

@@ -9,6 +9,7 @@ use App\Models\Chapter;
 use App\Models\Question;
 use App\Models\Quiz;
 use App\Models\Subject;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -17,12 +18,16 @@ class QuizController extends Controller
 {
     use InteractsWithAdminCrud;
 
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         $query = Quiz::query()->ordered()->with('subject')->withCount('questions');
         $records = $this->applyIndexFilters($query, $request, ['title_en', 'title_hi', 'slug'])
             ->paginate($this->perPage())
             ->withQueryString();
+
+        if ($request->wantsJson()) {
+            return $this->respondPaginated($request, $records, __('admin.nav.quizzes'), []);
+        }
 
         $rows = $records->getCollection()->map(fn (Quiz $item): array => [
             'primary' => $item->title_en,

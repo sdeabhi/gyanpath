@@ -4,8 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\ContentStatus;
 use App\Enums\ContentType;
+use App\Support\PaginationHelper;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 trait InteractsWithAdminCrud
 {
@@ -37,9 +41,35 @@ trait InteractsWithAdminCrud
         return $options;
     }
 
-    protected function perPage(): int
+    protected function perPage(?Request $request = null): int
     {
-        return (int) config('gyanpath.pagination.admin', 15);
+        return PaginationHelper::perPage($request, 'admin');
+    }
+
+    /**
+     * Return a standardized JSON API payload when requested, or the shared admin index view.
+     *
+     * @param  array<int, string>  $headers
+     * @param  array<string, mixed>  $extra
+     */
+    protected function respondPaginated(
+        Request $request,
+        LengthAwarePaginator $records,
+        string $title,
+        array $headers,
+        array $extra = [],
+    ): View|JsonResponse {
+        if ($request->wantsJson()) {
+            return PaginationHelper::toJsonResponse($records);
+        }
+
+        return view('admin.modules.index', [
+            'title' => $title,
+            'headers' => $headers,
+            'records' => $records,
+            'rows' => $records->getCollection(),
+            ...$extra,
+        ]);
     }
 
     /**

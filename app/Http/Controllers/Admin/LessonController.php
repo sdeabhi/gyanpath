@@ -8,6 +8,7 @@ use App\Http\Requests\Admin\LessonRequest;
 use App\Models\Lesson;
 use App\Models\Tag;
 use App\Models\Topic;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -16,12 +17,16 @@ class LessonController extends Controller
 {
     use InteractsWithAdminCrud;
 
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         $query = Lesson::query()->latest('updated_at')->with('topic.chapter.subject');
         $records = $this->applyIndexFilters($query, $request, ['title_en', 'title_hi', 'slug'])
             ->paginate($this->perPage())
             ->withQueryString();
+
+        if ($request->wantsJson()) {
+            return $this->respondPaginated($request, $records, __('admin.nav.lessons'), []);
+        }
 
         $rows = $records->getCollection()->map(fn (Lesson $item): array => [
             'primary' => $item->title_en,

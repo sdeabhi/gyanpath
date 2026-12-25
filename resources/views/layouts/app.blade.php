@@ -45,7 +45,7 @@
                 @endif
             </span>
             <button id="chapters-chip-btn" type="button" class="text-xs font-medium text-primary shrink-0 cursor-pointer">
-                Chapters &#9662;
+                {{ __('nav.chapters') }} &#9662;
             </button>
         </div>
 

@@ -17,10 +17,15 @@ return [
     'default_locale' => 'en',
 
     'pagination' => [
+        'default' => 15,
+        'min' => 1,
+        'max' => 100,
+        'options' => [10, 15, 25, 50, 100],
         'lessons' => 15,
         'quizzes' => 12,
         'search' => 15,
         'admin' => 15,
+        'api' => 15,
     ],
 
     'admin_menu' => [

@@ -20,6 +20,13 @@
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
+    @foreach (['pages.about', 'pages.contact', 'pages.privacy', 'pages.terms', 'pages.disclaimer', 'pages.editorial'] as $staticRoute)
+        <url>
+            <loc>{{ route($staticRoute) }}</loc>
+            <changefreq>monthly</changefreq>
+            <priority>0.4</priority>
+        </url>
+    @endforeach
     @foreach ($categories as $category)
         <url>
             <loc>{{ route('categories.show', $category->slug) }}</loc>
@@ -34,6 +41,14 @@
             <lastmod>{{ $subject->updated_at->toAtomString() }}</lastmod>
             <changefreq>weekly</changefreq>
             <priority>0.8</priority>
+        </url>
+    @endforeach
+    @foreach ($chapters as $chapter)
+        <url>
+            <loc>{{ route('chapters.show', [$chapter->subject->slug, $chapter->slug]) }}</loc>
+            <lastmod>{{ $chapter->updated_at->toAtomString() }}</lastmod>
+            <changefreq>weekly</changefreq>
+            <priority>0.7</priority>
         </url>
     @endforeach
     @foreach ($lessons as $lesson)

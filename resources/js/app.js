@@ -19,9 +19,96 @@ function bindDrawer(drawerId, openIds, closeIds) {
     });
 }
 
+window.GyanPathPagination = {
+    render(container, meta, onPageChange, labels = {}) {
+        if (!container || !meta || !meta.total) {
+            if (container) {
+                container.innerHTML = '';
+            }
+            return;
+        }
+
+        const text = {
+            label: labels.label || 'Pagination',
+            showing: labels.showing || 'Showing',
+            to: labels.to || 'to',
+            of: labels.of || 'of',
+            results: labels.results || 'results',
+            prev: labels.prev || 'Prev',
+            next: labels.next || 'Next',
+        };
+
+        const current = Number(meta.current_page || 1);
+        const last = Number(meta.last_page || 1);
+        const from = Number(meta.from || 0);
+        const to = Number(meta.to || 0);
+        const total = Number(meta.total || 0);
+
+        container.innerHTML = '';
+        container.className = 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md pt-gutter-md border-t border-outline-variant';
+
+        const summary = document.createElement('p');
+        summary.className = 'text-xs sm:text-sm text-on-surface-variant tabular-nums';
+        summary.textContent = `${text.showing} ${from} ${text.to} ${to} ${text.of} ${total} ${text.results}`;
+        container.appendChild(summary);
+
+        if (last <= 1) {
+            return;
+        }
+
+        const nav = document.createElement('nav');
+        nav.setAttribute('aria-label', text.label);
+        nav.className = 'flex items-center flex-wrap gap-gutter-xs';
+
+        const makeBtn = (label, page, disabled, active = false) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = label;
+            btn.disabled = disabled;
+            btn.className = active
+                ? 'inline-flex items-center justify-center min-h-[38px] min-w-[38px] px-gutter-sm rounded-sm bg-primary text-on-primary text-xs font-semibold tabular-nums'
+                : 'inline-flex items-center justify-center min-h-[38px] min-w-[38px] px-gutter-sm rounded-sm border border-outline-variant bg-surface text-xs font-medium text-on-surface hover:border-primary hover:text-primary tabular-nums cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+
+            if (active) {
+                btn.setAttribute('aria-current', 'page');
+            }
+
+            if (!disabled && !active && typeof onPageChange === 'function') {
+                btn.addEventListener('click', () => onPageChange(page));
+            }
+
+            return btn;
+        };
+
+        nav.appendChild(makeBtn(text.prev, current - 1, current <= 1));
+
+        for (let p = Math.max(1, current - 1); p <= Math.min(last, current + 1); p++) {
+            nav.appendChild(makeBtn(String(p), p, false, p === current));
+        }
+
+        nav.appendChild(makeBtn(text.next, current + 1, current >= last));
+        container.appendChild(nav);
+    },
+};
+
 document.addEventListener('DOMContentLoaded', () => {
     bindDrawer('mobile-drawer', ['sidebar-toggle', 'chapters-chip-btn'], ['close-drawer-btn', 'drawer-backdrop']);
     bindDrawer('admin-mobile-drawer', ['admin-sidebar-toggle'], ['admin-close-drawer-btn', 'admin-drawer-backdrop']);
+
+    document.querySelectorAll('[data-per-page-select]').forEach((select) => {
+        select.addEventListener('change', () => {
+            select.closest('form')?.submit();
+        });
+    });
+
+    document.querySelectorAll('form[data-confirm]').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            const message = form.getAttribute('data-confirm');
+            if (message && !window.confirm(message)) {
+                event.preventDefault();
+            }
+        });
+    });
 
     const themeBtn = document.getElementById('theme-toggle');
     if (themeBtn) {

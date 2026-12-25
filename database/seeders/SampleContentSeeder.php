@@ -1121,8 +1121,8 @@ class SampleContentSeeder extends Seeder
                         'summary_hi' => 'मानक पासे में विपरीत योग 7 और साधारण पासे में घूर्णन नियम का उपयोग करें।',
                         'reading_time_minutes' => 5,
                         'tags' => ['ssc-cgl', 'ssc-mts', 'rrb-group-d', 'non-verbal-reasoning'],
-                        'content_en' => "Standard dice opposite faces always sum to 7: 1↔6, 2↔5, 3↔4.",
-                        'content_hi' => "मानक पासे में विपरीत फलकों का योग हमेशा 7 होता है: 1↔6, 2↔5, 3↔4।",
+                        'content_en' => 'Standard dice opposite faces always sum to 7: 1↔6, 2↔5, 3↔4.',
+                        'content_hi' => 'मानक पासे में विपरीत फलकों का योग हमेशा 7 होता है: 1↔6, 2↔5, 3↔4।',
                         'questions' => [
                             [
                                 'key' => 'dc_standard_2',
@@ -1282,7 +1282,7 @@ class SampleContentSeeder extends Seeder
                         'reading_time_minutes' => 6,
                         'tags' => ['ssc-cgl', 'ssc-mts', 'rrb-ntpc', 'previous-year-questions'],
                         'content_en' => "Always move toward the row or column containing the largest number.\nCommon rules: (Col 1 × Col 2 = Col 3), (Col 1² + Col 2² = Col 3), or row sums equal a constant.",
-                        'content_hi' => "हमेशा सबसे बड़ी संख्या वाली पंक्ति या स्तंभ की दिशा में नियम खोजें। सामान्य नियम: गुणा, वर्गों का योग या स्थिर पंक्ति योग।",
+                        'content_hi' => 'हमेशा सबसे बड़ी संख्या वाली पंक्ति या स्तंभ की दिशा में नियम खोजें। सामान्य नियम: गुणा, वर्गों का योग या स्थिर पंक्ति योग।',
                         'questions' => [
                             [
                                 'key' => 'mx_56',

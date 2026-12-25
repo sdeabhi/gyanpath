@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\TagRequest;
 use App\Models\Tag;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -13,12 +14,16 @@ class TagController extends Controller
 {
     use InteractsWithAdminCrud;
 
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         $query = Tag::query()->orderBy('name_en')->withCount('lessons');
         $records = $this->applyIndexFilters($query, $request, ['name_en', 'name_hi', 'slug'], hasStatus: false)
             ->paginate($this->perPage())
             ->withQueryString();
+
+        if ($request->wantsJson()) {
+            return $this->respondPaginated($request, $records, __('admin.nav.tags'), []);
+        }
 
         $rows = $records->getCollection()->map(fn (Tag $item): array => [
             'primary' => $item->name_en,

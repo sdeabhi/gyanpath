@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\QuestionOptionRequest;
 use App\Models\Question;
 use App\Models\QuestionOption;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -14,12 +15,16 @@ class QuestionOptionController extends Controller
 {
     use InteractsWithAdminCrud;
 
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         $query = QuestionOption::query()->latest('updated_at')->with('question');
         $records = $this->applyIndexFilters($query, $request, ['option_en', 'option_hi'], hasStatus: false)
             ->paginate($this->perPage())
             ->withQueryString();
+
+        if ($request->wantsJson()) {
+            return $this->respondPaginated($request, $records, __('admin.nav.question_options'), []);
+        }
 
         $rows = $records->getCollection()->map(fn (QuestionOption $item): array => [
             'primary' => str($item->option_en)->limit(60)->toString(),

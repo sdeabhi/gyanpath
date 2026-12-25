@@ -27,11 +27,11 @@
                     <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_drop_down</span>
                 </a>
                 <a href="{{ route('home') }}#exams" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs text-[13px] font-medium text-on-surface hover:bg-surface-container rounded-sm">
-                    <span>Exam Prep</span>
+                    <span>{{ __('nav.exam_prep') }}</span>
                     <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_drop_down</span>
                 </a>
                 <a href="{{ route('home') }}#daily-practice" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs text-[13px] font-medium text-on-surface hover:bg-surface-container rounded-sm">
-                    <span>Practice</span>
+                    <span>{{ __('nav.practice') }}</span>
                     <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_drop_down</span>
                 </a>
                 <a href="{{ route('quizzes.index') }}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs text-[13px] font-medium text-on-surface hover:bg-surface-container rounded-sm">
@@ -58,11 +58,11 @@
             <x-language-switcher />
 
             <a href="{{ route('quizzes.index') }}" class="hidden xl:inline-flex items-center px-gutter-sm py-gutter-xs text-[13px] font-medium text-on-surface hover:bg-surface-container rounded-sm">
-                Daily MCQ
+                {{ __('nav.daily_mcq') }}
             </a>
 
             <x-ui.button :href="route('admin.login')" variant="compact" class="shrink-0">
-                Sign In
+                {{ __('nav.sign_in') }}
             </x-ui.button>
         </div>
     </div>
@@ -74,14 +74,14 @@
                 <div class="flex-1 flex items-center overflow-x-auto no-scrollbar">
                     <a
                         href="{{ route('subjects.index') }}"
-                        class="px-gutter-md h-10 inline-flex items-center text-xs font-medium tracking-wide whitespace-nowrap shrink-0 {{ request()->routeIs('home') || request()->routeIs('subjects.index') || request()->routeIs('categories.*') ? 'bg-primary text-on-primary' : 'text-white hover:bg-slate-800' }}"
+                        class="px-gutter-md h-10 inline-flex items-center text-xs font-medium tracking-wide whitespace-nowrap shrink-0 {{ request()->routeIs('home') || request()->routeIs('subjects.index') || request()->routeIs('categories.*') ? 'bg-primary text-on-primary' : 'text-white hover:bg-brand-navy-hover' }}"
                     >
                         {{ strtoupper(__('nav.all_subjects')) }}
                     </a>
                     @foreach ($categories->flatMap->subjects->take(15) as $navSubject)
                         <a
                             href="{{ route('subjects.show', $navSubject->slug) }}"
-                            class="px-gutter-md h-10 inline-flex items-center text-xs font-medium tracking-wide whitespace-nowrap shrink-0 {{ request()->is('subjects/' . $navSubject->slug . '*') ? 'bg-primary text-on-primary' : 'text-slate-100 hover:bg-slate-800' }}"
+                            class="px-gutter-md h-10 inline-flex items-center text-xs font-medium tracking-wide whitespace-nowrap shrink-0 {{ request()->is('subjects/' . $navSubject->slug . '*') ? 'bg-primary text-on-primary' : 'text-white/90 hover:bg-brand-navy-hover' }}"
                         >
                             {{ strtoupper($navSubject->name) }}
                         </a>
