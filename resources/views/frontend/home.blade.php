@@ -8,7 +8,7 @@
             title="Popular Subjects"
             subtitle="Structured chapters, topic-wise notes, and bilingual practice sets."
             action-label="View all 15 subjects →"
-            :action-href="route('categories.index')"
+            :action-href="route('subjects.index')"
         />
 
         @if ($featuredSubjects->isNotEmpty())

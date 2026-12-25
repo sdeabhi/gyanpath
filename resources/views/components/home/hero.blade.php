@@ -32,7 +32,7 @@
         @endif
 
         <div class="flex flex-wrap items-center justify-center gap-gutter-md pt-gutter-xs">
-            <x-ui.button :href="route('categories.index')" variant="primary" icon="arrow_forward" icon-position="right" class="px-gutter-xl">
+            <x-ui.button :href="route('subjects.index')" variant="primary" icon="arrow_forward" icon-position="right" class="px-gutter-xl">
                 {{ __('nav.explore_subjects') }}
             </x-ui.button>
 
