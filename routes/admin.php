@@ -1,7 +1,18 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\ChapterController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\LessonController;
+use App\Http\Controllers\Admin\ModuleController;
+use App\Http\Controllers\Admin\QuestionController;
+use App\Http\Controllers\Admin\QuestionOptionController;
+use App\Http\Controllers\Admin\QuizController;
+use App\Http\Controllers\Admin\SubjectController;
+use App\Http\Controllers\Admin\TagController;
+use App\Http\Controllers\Admin\TopicController;
+use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
@@ -15,4 +26,25 @@ Route::middleware('auth')->group(function (): void {
 
 Route::middleware(['auth', 'admin'])->group(function (): void {
     Route::get('/', DashboardController::class)->name('dashboard');
+
+    Route::resource('categories', CategoryController::class)->except(['show']);
+    Route::resource('subjects', SubjectController::class)->except(['show']);
+    Route::resource('chapters', ChapterController::class)->except(['show']);
+    Route::resource('topics', TopicController::class)->except(['show']);
+    Route::resource('lessons', LessonController::class)->except(['show']);
+    Route::resource('tags', TagController::class)->except(['show']);
+
+    Route::resource('questions', QuestionController::class)->except(['show']);
+    Route::resource('question-options', QuestionOptionController::class)
+        ->parameters(['question-options' => 'questionOption'])
+        ->except(['show']);
+    Route::resource('quizzes', QuizController::class)->except(['show']);
+    Route::resource('users', UserController::class)->except(['show']);
+
+    Route::controller(ModuleController::class)->group(function (): void {
+        Route::get('/seo', 'seo')->name('seo.index');
+        Route::get('/media', 'media')->name('media.index');
+        Route::get('/localization', 'localization')->name('localization.index');
+        Route::get('/settings', 'settings')->name('settings.index');
+    });
 });
