@@ -14,6 +14,12 @@ class SitemapController extends Controller
 {
     public function __invoke(): Response
     {
+        if (! app()->isProduction()) {
+            return response('Sitemap is disabled in non-production environments.', 404)
+                ->header('Content-Type', 'text/plain; charset=UTF-8')
+                ->header('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet');
+        }
+
         $categories = Category::query()->published()->ordered()->get(['slug', 'updated_at']);
         $subjects = Subject::query()->published()->ordered()->get(['slug', 'updated_at']);
         $chapters = Chapter::query()

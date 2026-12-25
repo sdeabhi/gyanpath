@@ -5,7 +5,9 @@
     $resolvedDescription = $seo?->description ?: __('messages.seo.home_description');
     $resolvedCanonical = $seo?->resolvedCanonical() ?? url()->current();
     $resolvedOgType = $seo?->ogType ?? 'website';
-    $resolvedRobots = $seo?->robots ?? 'index, follow';
+    $resolvedRobots = app()->isProduction()
+        ? ($seo?->robots ?? 'index, follow')
+        : 'noindex, nofollow, noarchive, nosnippet';
 @endphp
 
 <title>{{ $resolvedTitle }}</title>

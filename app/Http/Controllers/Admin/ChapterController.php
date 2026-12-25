@@ -17,14 +17,25 @@ class ChapterController extends Controller
 
     public function index(Request $request): View|JsonResponse
     {
-        $query = Chapter::query()->ordered()->with('subject')->withCount('topics');
-        $records = $this->applyIndexFilters($query, $request, ['title_en', 'title_hi', 'slug'])
-            ->paginate($this->perPage())
+        $query = Chapter::query()->with('subject')->withCount('topics');
+        $records = $this->applyIndexFilters(
+            $query,
+            $request,
+            ['title_en', 'title_hi', 'slug'],
+            hasStatus: true,
+            exactFilters: ['subject_id' => 'subject_id'],
+            allowedSorts: ['sort_order', 'title_en', 'updated_at', 'id'],
+            defaultSort: 'sort_order',
+            defaultDirection: 'asc',
+        )
+            ->paginate($this->perPage($request))
             ->withQueryString();
 
         if ($request->wantsJson()) {
             return $this->respondPaginated($request, $records, __('admin.nav.chapters'), []);
         }
+
+        $subjects = Subject::query()->ordered()->pluck('name_en', 'id')->all();
 
         $rows = $records->getCollection()->map(fn (Chapter $item): array => [
             'primary' => $item->title_en,
@@ -45,6 +56,15 @@ class ChapterController extends Controller
             'createUrl' => route('admin.chapters.create'),
             'filterAction' => route('admin.chapters.index'),
             'statusOptions' => $this->statusOptions(),
+            'filters' => [
+                ['name' => 'subject_id', 'label' => __('admin.form.subject'), 'options' => $subjects],
+            ],
+            'sortOptions' => [
+                'sort_order' => __('admin.actions.sort_order_label'),
+                'title_en' => __('admin.actions.sort_name'),
+                'updated_at' => __('admin.actions.sort_updated'),
+            ],
+            'directionOptions' => $this->sortDirectionOptions(),
         ]);
     }
 
@@ -58,13 +78,11 @@ class ChapterController extends Controller
         ]);
     }
 
-    public function store(ChapterRequest $request): RedirectResponse
+    public function store(ChapterRequest $request): RedirectResponse|JsonResponse
     {
-        Chapter::query()->create($request->validated());
+        $chapter = Chapter::query()->create($request->validated());
 
-        return redirect()
-            ->route('admin.chapters.index')
-            ->with('success', __('admin.actions.created', ['item' => __('admin.form.chapter')]));
+        return $this->respondCreated($request, $chapter, 'admin.chapters.index', __('admin.form.chapter'));
     }
 
     public function edit(Chapter $chapter): View
@@ -77,21 +95,17 @@ class ChapterController extends Controller
         ]);
     }
 
-    public function update(ChapterRequest $request, Chapter $chapter): RedirectResponse
+    public function update(ChapterRequest $request, Chapter $chapter): RedirectResponse|JsonResponse
     {
         $chapter->update($request->validated());
 
-        return redirect()
-            ->route('admin.chapters.index')
-            ->with('success', __('admin.actions.updated', ['item' => __('admin.form.chapter')]));
+        return $this->respondUpdated($request, $chapter->fresh(), 'admin.chapters.index', __('admin.form.chapter'));
     }
 
-    public function destroy(Chapter $chapter): RedirectResponse
+    public function destroy(Request $request, Chapter $chapter): RedirectResponse|JsonResponse
     {
         $chapter->delete();
 
-        return redirect()
-            ->route('admin.chapters.index')
-            ->with('success', __('admin.actions.deleted', ['item' => __('admin.form.chapter')]));
+        return $this->respondDeleted($request, 'admin.chapters.index', __('admin.form.chapter'));
     }
 }

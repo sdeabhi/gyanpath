@@ -37,40 +37,108 @@
     @endif
 
     @if (! empty($filterAction))
-        <form method="GET" action="{{ $filterAction }}" class="mb-gutter-md flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm">
-            <label for="admin-list-search" class="sr-only">{{ __('admin.actions.search_placeholder') }}</label>
-            <input
-                id="admin-list-search"
-                type="search"
-                name="q"
-                value="{{ request('q') }}"
-                placeholder="{{ __('admin.actions.search_placeholder') }}"
-                class="flex-1 min-h-[42px] rounded-sm border border-outline-variant bg-surface px-gutter-md text-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
-            >
+        @php
+            $dynamicFilters = $filters ?? [];
+            $hasActiveFilter = request()->filled('q')
+                || request()->filled('status')
+                || request()->filled('sort')
+                || request()->filled('direction')
+                || collect($dynamicFilters)->contains(fn (array $f): bool => request()->filled($f['name']));
+        @endphp
+
+        <form method="GET" action="{{ $filterAction }}" class="mb-gutter-md rounded-sm border border-outline-variant bg-surface-low p-gutter-sm flex flex-wrap items-end gap-gutter-sm">
+            @if (request()->filled('per_page'))
+                <input type="hidden" name="per_page" value="{{ request('per_page') }}">
+            @endif
+
+            <div class="flex-1 min-w-[200px] flex flex-col gap-1">
+                <label for="admin-list-search" class="text-xs font-medium text-on-surface-variant">{{ __('nav.search') }}</label>
+                <input
+                    id="admin-list-search"
+                    type="search"
+                    name="q"
+                    value="{{ request('q') }}"
+                    placeholder="{{ __('admin.actions.search_placeholder') }}"
+                    class="w-full min-h-[40px] rounded-sm border border-outline-variant bg-surface px-gutter-md text-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
+                >
+            </div>
 
             @if (! empty($statusOptions))
-                <label for="admin-list-status" class="sr-only">{{ __('admin.modules.status') }}</label>
-                <select
-                    id="admin-list-status"
-                    name="status"
-                    class="min-h-[42px] rounded-sm border border-outline-variant bg-surface px-gutter-md text-sm text-on-surface focus:border-primary focus:outline-none"
-                >
-                    <option value="">{{ __('admin.actions.all_statuses') }}</option>
-                    @foreach ($statusOptions as $value => $label)
-                        <option value="{{ $value }}" @selected(request('status') === $value)>{{ $label }}</option>
-                    @endforeach
-                </select>
+                <div class="min-w-[140px] flex flex-col gap-1">
+                    <label for="admin-list-status" class="text-xs font-medium text-on-surface-variant">{{ __('admin.modules.status') }}</label>
+                    <select
+                        id="admin-list-status"
+                        name="status"
+                        class="min-h-[40px] rounded-sm border border-outline-variant bg-surface px-gutter-sm text-sm text-on-surface focus:border-primary focus:outline-none"
+                    >
+                        <option value="">{{ __('admin.actions.all_statuses') }}</option>
+                        @foreach ($statusOptions as $value => $label)
+                            <option value="{{ $value }}" @selected(request('status') === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
             @endif
 
-            <x-ui.button type="submit" variant="secondary" icon="filter_list">
-                {{ __('admin.actions.filter') }}
-            </x-ui.button>
+            @foreach ($dynamicFilters as $filter)
+                @php
+                    $filterId = 'admin-filter-'.$filter['name'];
+                @endphp
+                <div class="min-w-[150px] max-w-[220px] flex flex-col gap-1">
+                    <label for="{{ $filterId }}" class="text-xs font-medium text-on-surface-variant">{{ $filter['label'] }}</label>
+                    <select
+                        id="{{ $filterId }}"
+                        name="{{ $filter['name'] }}"
+                        class="min-h-[40px] rounded-sm border border-outline-variant bg-surface px-gutter-sm text-sm text-on-surface focus:border-primary focus:outline-none"
+                    >
+                        <option value="">{{ __('admin.actions.all_items') }}</option>
+                        @foreach ($filter['options'] as $optVal => $optLabel)
+                            <option value="{{ $optVal }}" @selected((string) request($filter['name']) === (string) $optVal)>{{ $optLabel }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            @endforeach
 
-            @if (request()->filled('q') || request()->filled('status'))
-                <x-ui.button :href="$filterAction" variant="secondary">
-                    {{ __('admin.actions.reset') }}
+            @if (! empty($sortOptions))
+                <div class="min-w-[140px] flex flex-col gap-1">
+                    <label for="admin-list-sort" class="text-xs font-medium text-on-surface-variant">{{ __('admin.actions.sort_by') }}</label>
+                    <select
+                        id="admin-list-sort"
+                        name="sort"
+                        class="min-h-[40px] rounded-sm border border-outline-variant bg-surface px-gutter-sm text-sm text-on-surface focus:border-primary focus:outline-none"
+                    >
+                        @foreach ($sortOptions as $sortKey => $sortLabel)
+                            <option value="{{ $sortKey }}" @selected(request('sort') === $sortKey)>{{ $sortLabel }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                @if (! empty($directionOptions))
+                    <div class="min-w-[120px] flex flex-col gap-1">
+                        <label for="admin-list-direction" class="text-xs font-medium text-on-surface-variant">{{ __('admin.actions.sort_order_label') }}</label>
+                        <select
+                            id="admin-list-direction"
+                            name="direction"
+                            class="min-h-[40px] rounded-sm border border-outline-variant bg-surface px-gutter-sm text-sm text-on-surface focus:border-primary focus:outline-none"
+                        >
+                            @foreach ($directionOptions as $dirKey => $dirLabel)
+                                <option value="{{ $dirKey }}" @selected(request('direction') === $dirKey)>{{ $dirLabel }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                @endif
+            @endif
+
+            <div class="flex items-center gap-gutter-xs">
+                <x-ui.button type="submit" variant="secondary" icon="filter_list" class="min-h-[40px]">
+                    {{ __('admin.actions.filter') }}
                 </x-ui.button>
-            @endif
+
+                @if ($hasActiveFilter)
+                    <x-ui.button :href="$filterAction" variant="secondary" class="min-h-[40px]">
+                        {{ __('admin.actions.reset') }}
+                    </x-ui.button>
+                @endif
+            </div>
         </form>
     @endif
 

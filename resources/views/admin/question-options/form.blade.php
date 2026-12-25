@@ -13,6 +13,8 @@
             @method('PUT')
         @endif
 
+        <x-admin.form.errors />
+
         <x-admin.form.section :title="__('admin.form.content_section')">
             <div class="grid grid-cols-1 gap-gutter-md">
                 <x-admin.form.select name="question_id" :label="__('admin.form.question')" :options="$questions" :selected="$option->question_id" :placeholder="__('admin.form.select_placeholder')" required />

@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Spline+Sans+Mono:wght@500&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
 
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         if (localStorage.getItem('gyanpath_theme') === 'dark') {
             document.documentElement.classList.add('dark');
         }

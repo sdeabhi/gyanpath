@@ -24,7 +24,7 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
 
-Route::middleware(['auth', 'admin'])->group(function (): void {
+Route::middleware(['auth', 'admin', 'throttle:admin-api'])->group(function (): void {
     Route::get('/', DashboardController::class)->name('dashboard');
 
     Route::resource('categories', CategoryController::class)->except(['show']);

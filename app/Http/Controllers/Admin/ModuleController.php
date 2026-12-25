@@ -28,9 +28,9 @@ class ModuleController extends Controller
             'cards' => $rows,
             'emptyMessage' => null,
             'details' => [
-                ['label' => 'XML Sitemap', 'value' => route('sitemap')],
-                ['label' => 'Robots.txt', 'value' => url('/robots.txt')],
-                ['label' => 'Default Indexing', 'value' => 'index, follow'],
+                ['label' => __('admin.platform.xml_sitemap'), 'value' => route('sitemap')],
+                ['label' => __('admin.platform.robots_txt'), 'value' => url('/robots.txt')],
+                ['label' => __('admin.platform.default_indexing'), 'value' => app()->isProduction() ? 'index, follow' : 'noindex, nofollow (non-production)'],
             ],
         ]);
     }
@@ -43,8 +43,8 @@ class ModuleController extends Controller
             'cards' => [],
             'emptyMessage' => __('admin.modules.media_empty'),
             'details' => [
-                ['label' => 'Filesystem Disk', 'value' => (string) config('filesystems.default')],
-                ['label' => 'Public Path', 'value' => 'storage/app/public'],
+                ['label' => __('admin.platform.filesystem_disk'), 'value' => (string) config('filesystems.default')],
+                ['label' => __('admin.platform.public_path'), 'value' => 'storage/app/public'],
             ],
         ]);
     }
@@ -59,7 +59,7 @@ class ModuleController extends Controller
                 'label' => $meta['name'] ?? strtoupper($code),
                 'value' => $meta['native'] ?? strtoupper($code),
                 'icon' => 'translate',
-                'meta' => strtoupper($code).($code === config('app.locale') ? ' · Default' : ''),
+                'meta' => strtoupper($code).($code === config('app.locale') ? ' · '.__('admin.platform.default_suffix') : ''),
             ];
         }
 
@@ -69,9 +69,9 @@ class ModuleController extends Controller
             'cards' => $cards,
             'emptyMessage' => null,
             'details' => [
-                ['label' => 'App Locale', 'value' => (string) config('app.locale')],
-                ['label' => 'Fallback Locale', 'value' => (string) config('app.fallback_locale')],
-                ['label' => 'Translation Files', 'value' => 'lang/en/, lang/hi/'],
+                ['label' => __('admin.platform.app_locale'), 'value' => (string) config('app.locale')],
+                ['label' => __('admin.platform.fallback_locale'), 'value' => (string) config('app.fallback_locale')],
+                ['label' => __('admin.platform.translation_files'), 'value' => 'lang/en/, lang/hi/'],
             ],
         ]);
     }
@@ -84,12 +84,12 @@ class ModuleController extends Controller
             'cards' => [],
             'emptyMessage' => null,
             'details' => [
-                ['label' => 'Application Name', 'value' => (string) config('app.name')],
-                ['label' => 'Environment', 'value' => (string) config('app.env')],
-                ['label' => 'Timezone', 'value' => (string) config('app.timezone')],
-                ['label' => 'Default DB Driver', 'value' => (string) config('database.default')],
-                ['label' => 'Cache Store', 'value' => (string) config('cache.default')],
-                ['label' => 'Session Driver', 'value' => (string) config('session.driver')],
+                ['label' => __('admin.platform.app_name'), 'value' => (string) config('app.name')],
+                ['label' => __('admin.platform.environment'), 'value' => (string) config('app.env')],
+                ['label' => __('admin.platform.timezone'), 'value' => (string) config('app.timezone')],
+                ['label' => __('admin.platform.db_driver'), 'value' => (string) config('database.default')],
+                ['label' => __('admin.platform.cache_store'), 'value' => (string) config('cache.default')],
+                ['label' => __('admin.platform.session_driver'), 'value' => (string) config('session.driver')],
             ],
         ]);
     }

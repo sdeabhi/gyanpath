@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SubjectRequest;
 use App\Models\Category;
 use App\Models\Subject;
+use App\Services\Content\NavigationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,14 +18,25 @@ class SubjectController extends Controller
 
     public function index(Request $request): View|JsonResponse
     {
-        $query = Subject::query()->ordered()->with('category')->withCount('chapters');
-        $records = $this->applyIndexFilters($query, $request, ['name_en', 'name_hi', 'slug'])
-            ->paginate($this->perPage())
+        $query = Subject::query()->with('category')->withCount('chapters');
+        $records = $this->applyIndexFilters(
+            $query,
+            $request,
+            ['name_en', 'name_hi', 'slug'],
+            hasStatus: true,
+            exactFilters: ['category_id' => 'category_id'],
+            allowedSorts: ['sort_order', 'name_en', 'updated_at', 'id'],
+            defaultSort: 'sort_order',
+            defaultDirection: 'asc',
+        )
+            ->paginate($this->perPage($request))
             ->withQueryString();
 
         if ($request->wantsJson()) {
             return $this->respondPaginated($request, $records, __('admin.nav.subjects'), []);
         }
+
+        $categories = Category::query()->ordered()->pluck('name_en', 'id')->all();
 
         $rows = $records->getCollection()->map(fn (Subject $item): array => [
             'primary' => $item->name_en,
@@ -45,6 +57,15 @@ class SubjectController extends Controller
             'createUrl' => route('admin.subjects.create'),
             'filterAction' => route('admin.subjects.index'),
             'statusOptions' => $this->statusOptions(),
+            'filters' => [
+                ['name' => 'category_id', 'label' => __('admin.form.category'), 'options' => $categories],
+            ],
+            'sortOptions' => [
+                'sort_order' => __('admin.actions.sort_order_label'),
+                'name_en' => __('admin.actions.sort_name'),
+                'updated_at' => __('admin.actions.sort_updated'),
+            ],
+            'directionOptions' => $this->sortDirectionOptions(),
         ]);
     }
 
@@ -58,13 +79,12 @@ class SubjectController extends Controller
         ]);
     }
 
-    public function store(SubjectRequest $request): RedirectResponse
+    public function store(SubjectRequest $request): RedirectResponse|JsonResponse
     {
-        Subject::query()->create($request->validated());
+        $subject = Subject::query()->create($request->validated());
+        NavigationService::clearCache();
 
-        return redirect()
-            ->route('admin.subjects.index')
-            ->with('success', __('admin.actions.created', ['item' => __('admin.form.subject')]));
+        return $this->respondCreated($request, $subject, 'admin.subjects.index', __('admin.form.subject'));
     }
 
     public function edit(Subject $subject): View
@@ -77,21 +97,19 @@ class SubjectController extends Controller
         ]);
     }
 
-    public function update(SubjectRequest $request, Subject $subject): RedirectResponse
+    public function update(SubjectRequest $request, Subject $subject): RedirectResponse|JsonResponse
     {
         $subject->update($request->validated());
+        NavigationService::clearCache();
 
-        return redirect()
-            ->route('admin.subjects.index')
-            ->with('success', __('admin.actions.updated', ['item' => __('admin.form.subject')]));
+        return $this->respondUpdated($request, $subject->fresh(), 'admin.subjects.index', __('admin.form.subject'));
     }
 
-    public function destroy(Subject $subject): RedirectResponse
+    public function destroy(Request $request, Subject $subject): RedirectResponse|JsonResponse
     {
         $subject->delete();
+        NavigationService::clearCache();
 
-        return redirect()
-            ->route('admin.subjects.index')
-            ->with('success', __('admin.actions.deleted', ['item' => __('admin.form.subject')]));
+        return $this->respondDeleted($request, 'admin.subjects.index', __('admin.form.subject'));
     }
 }

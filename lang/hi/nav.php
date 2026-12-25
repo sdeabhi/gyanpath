@@ -29,4 +29,9 @@ return [
     'disclaimer' => 'अस्वीकरण',
     'sitemap_xml' => 'साइटमैप (XML)',
     'menu' => 'मेनू',
+    'on_this_page' => 'इस पृष्ठ पर',
+    'footer_reasoning' => 'तर्कशक्ति (Reasoning)',
+    'footer_up_gk' => 'उत्तर प्रदेश सामान्य ज्ञान',
+    'footer_math' => 'गणित (Mathematics)',
+    'footer_languages' => 'अंग्रेजी और हिंदी',
 ];
