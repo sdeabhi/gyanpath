@@ -8,7 +8,7 @@
             :title="__('messages.home.popular_subjects')"
             :subtitle="__('messages.home.popular_subjects_subtitle')"
             :action-label="__('messages.home.view_all_subjects')"
-            :action-href="route('categories.index')"
+            :action-href="route('subjects.index')"
         />
 
         @if ($featuredSubjects->isNotEmpty())

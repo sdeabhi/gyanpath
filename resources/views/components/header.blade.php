@@ -22,7 +22,7 @@
             </a>
 
             <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-gutter-xs">
-                <a href="{{ route('categories.index') }}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs text-[13px] font-medium text-on-surface hover:bg-surface-container rounded-sm">
+                <a href="{{ route('subjects.index') }}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs text-[13px] font-medium text-on-surface hover:bg-surface-container rounded-sm">
                     <span>{{ __('nav.subjects') }}</span>
                     <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_drop_down</span>
                 </a>
@@ -73,8 +73,8 @@
             <div class="max-w-[1440px] mx-auto flex items-center h-10 px-gutter-xs">
                 <div class="flex-1 flex items-center overflow-x-auto no-scrollbar">
                     <a
-                        href="{{ route('categories.index') }}"
-                        class="px-gutter-md h-10 inline-flex items-center text-xs font-medium tracking-wide whitespace-nowrap shrink-0 {{ request()->routeIs('home') || request()->routeIs('categories.*') ? 'bg-primary text-on-primary' : 'text-white hover:bg-brand-navy-hover' }}"
+                        href="{{ route('subjects.index') }}"
+                        class="px-gutter-md h-10 inline-flex items-center text-xs font-medium tracking-wide whitespace-nowrap shrink-0 {{ request()->routeIs('home') || request()->routeIs('subjects.index') || request()->routeIs('categories.*') ? 'bg-primary text-on-primary' : 'text-white hover:bg-brand-navy-hover' }}"
                     >
                         {{ strtoupper(__('nav.all_subjects')) }}
                     </a>
