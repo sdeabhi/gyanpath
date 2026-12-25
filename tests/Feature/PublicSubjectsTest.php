@@ -17,7 +17,7 @@ class PublicSubjectsTest extends TestCase
         $this->get(route('subjects.index'))
             ->assertOk()
             ->assertSee('All Subjects')
-            ->assertSee('15 Subjects')
+            ->assertSee('49 Subjects')
             ->assertSee('Reasoning')
             ->assertSee('Uttar Pradesh GK')
             ->assertSee('Economics')

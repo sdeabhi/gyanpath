@@ -72,9 +72,9 @@ class AdminApiFiltersTest extends TestCase
                 'direction' => 'asc',
             ]))
             ->assertOk()
-            ->assertJsonPath('meta.total', 2)
-            ->assertJsonPath('data.0.slug', 'bihar-gk')
-            ->assertJsonPath('data.1.slug', 'uttar-pradesh-gk');
+            ->assertJsonPath('meta.total', 36)
+            ->assertJsonPath('data.0.slug', 'andaman-and-nicobar-islands-gk')
+            ->assertJsonPath('data.1.slug', 'andhra-pradesh-gk');
 
         // Invalid sort column must safely fall back instead of throwing SQL error
         $this->actingAs($admin)
@@ -83,7 +83,7 @@ class AdminApiFiltersTest extends TestCase
                 'direction' => 'sideways',
             ]))
             ->assertOk()
-            ->assertJsonPath('meta.total', 15);
+            ->assertJsonPath('meta.total', 49);
 
         // Role + active filter on users
         User::factory()->create(['role' => UserRole::Editor, 'is_active' => false]);

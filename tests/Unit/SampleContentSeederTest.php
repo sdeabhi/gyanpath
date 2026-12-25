@@ -28,7 +28,7 @@ class SampleContentSeederTest extends TestCase
         $upGk = Subject::query()->where('slug', 'uttar-pradesh-gk')->firstOrFail();
 
         $this->assertSame(16, Tag::query()->count());
-        $this->assertSame(8, $reasoning->chapters()->count());
+        $this->assertSame(40, $reasoning->chapters()->count());
         $this->assertSame(2, $upGk->chapters()->count());
         $this->assertSame(23, Lesson::query()->count());
         $this->assertSame(34, Question::query()->count());

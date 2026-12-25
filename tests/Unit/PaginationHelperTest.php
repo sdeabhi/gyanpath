@@ -31,8 +31,8 @@ class PaginationHelperTest extends TestCase
         $payload = PaginationHelper::toApiArray($paginator, fn (Subject $s) => ['slug' => $s->slug]);
 
         $this->assertCount(5, $payload['data']);
-        $this->assertSame(15, $payload['meta']['total']);
-        $this->assertSame(3, $payload['meta']['last_page']);
+        $this->assertSame(49, $payload['meta']['total']);
+        $this->assertSame(10, $payload['meta']['last_page']);
         $this->assertSame(5, $payload['meta']['per_page']);
         $this->assertArrayHasKey('first', $payload['links']);
         $this->assertArrayHasKey('prev', $payload['links']);
@@ -55,8 +55,8 @@ class PaginationHelperTest extends TestCase
             ->assertJsonCount(5, 'data')
             ->assertJsonPath('meta.current_page', 2)
             ->assertJsonPath('meta.per_page', 5)
-            ->assertJsonPath('meta.total', 15)
-            ->assertJsonPath('meta.last_page', 3)
+            ->assertJsonPath('meta.total', 49)
+            ->assertJsonPath('meta.last_page', 10)
             ->assertJsonPath('meta.has_more', true);
 
         $this->actingAs($admin)

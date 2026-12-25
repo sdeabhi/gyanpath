@@ -12,10 +12,13 @@ use App\Models\Quiz;
 use App\Models\Subject;
 use App\Models\Tag;
 use App\Models\Topic;
+use Database\Seeders\Concerns\SeedsSafely;
 use Illuminate\Database\Seeder;
 
 class SampleContentSeeder extends Seeder
 {
+    use SeedsSafely;
+
     public function run(): void
     {
         $tagIds = $this->seedTags([
@@ -51,15 +54,6 @@ class SampleContentSeeder extends Seeder
             return;
         }
 
-        $subject->update([
-            'description_en' => 'Complete Verbal, Logical, Analytical, and Non-Verbal Reasoning notes, short tricks, solved examples, and practice MCQs in English and Hindi for SSC CGL, CHSL, MTS, Railway RRB NTPC, Group D, UP Police, UPSSSC PET, and Banking exams.',
-            'description_hi' => 'एसएससी सीजीएल, सीएचएसएल, एमटीएस, रेलवे आरआरबी एनटीपीसी, ग्रुप डी, यूपी पुलिस, यूपीएसएसएससी पीईटी और बैंकिंग परीक्षाओं के लिए वर्बल, लॉजिकल, एनालिटिकल और नॉन-वर्बल रीजनिंग के संपूर्ण द्विभाषी नोट्स, शॉर्ट ट्रिक्स, हल उदाहरण और अभ्यास प्रश्न।',
-            'meta_title_en' => 'Complete Reasoning Notes, Tricks & MCQs for SSC, Railway, UP Police | GyanPath',
-            'meta_title_hi' => 'एसएससी, रेलवे और यूपी पुलिस के लिए संपूर्ण रीजनिंग नोट्स, ट्रिक्स और क्विज़ | ज्ञानपथ',
-            'meta_description_en' => 'Study chapter-wise Reasoning free online in English & Hindi: Coding-Decoding, Analogy, Series, Blood Relations, Direction, Syllogism, Ranking, Clock, Calendar, BODMAS, Inequalities, and Dice with MCQs.',
-            'meta_description_hi' => 'अंग्रेजी और हिंदी में अध्यायवार रीजनिंग निःशुल्क पढ़ें: कोडिंग-डिकोडिंग, सादृश्यता, श्रृंखला, रक्त संबंध, दिशा, न्याय निगमन, क्रम, घड़ी, कैलेंडर, असमानता और पासा।',
-        ]);
-
         $questionMap = $this->seedChaptersAndLessons($subject->id, $this->reasoningCurriculum(), $tagIds);
 
         $chapterIds = Chapter::query()
@@ -83,7 +77,7 @@ class SampleContentSeeder extends Seeder
             ],
             [
                 'slug' => 'reasoning-analogy-classification-series-quiz',
-                'chapter_id' => $chapterIds->get('analogy-classification-series'),
+                'chapter_id' => $chapterIds->get('analogy-similarity'),
                 'title_en' => 'Analogy, Classification & Number Series Practice Set',
                 'title_hi' => 'सादृश्यता, वर्गीकरण और संख्या श्रृंखला अभ्यास सेट',
                 'description_en' => 'High-frequency SSC & Railway RRB NTPC questions on word analogy, letter gaps, odd-one-out, and missing series terms.',
@@ -154,15 +148,6 @@ class SampleContentSeeder extends Seeder
         if (! $subject) {
             return;
         }
-
-        $subject->update([
-            'description_en' => 'Complete Uttar Pradesh General Knowledge (UP GK) covering History, Geography, Rivers, Districts, Economy, and Culture for UPPSC, UPSSSC PET, RO/ARO, and UP Police Constable.',
-            'description_hi' => 'यूपीपीएससी, यूपीएसएसएससी पीईटी, आरओ/एआरओ और यूपी पुलिस कांस्टेबल के लिए उत्तर प्रदेश सामान्य ज्ञान (UP GK) का संपूर्ण इतिहास, भूगोल, नदियां, जिले, अर्थव्यवस्था और संस्कृति।',
-            'meta_title_en' => 'Uttar Pradesh GK (UP GK) Notes & MCQs in Hindi & English | GyanPath',
-            'meta_title_hi' => 'उत्तर प्रदेश सामान्य ज्ञान (UP GK) नोट्स और एमसीक्यू | ज्ञानपथ',
-            'meta_description_en' => 'Free chapter-wise UP GK notes for UPPSC, UPSSSC PET, and UP Police covering Ancient History, Mahajanapadas, Ganga-Yamuna rivers, and districts.',
-            'meta_description_hi' => 'यूपीपीएससी, यूपीएसएसएससी पीईटी और यूपी पुलिस के लिए उत्तर प्रदेश का प्राचीन इतिहास, महाजनपद और नदियों के निःशुल्क नोट्स।',
-        ]);
 
         $curriculum = [
             [
@@ -261,26 +246,71 @@ class SampleContentSeeder extends Seeder
     {
         $questionMap = [];
 
+        /** @var array<string, string> $canonicalChapterByTopic */
+        $canonicalChapterByTopic = [
+            'letter-shifting' => 'coding-decoding-letter-patterns',
+            'number-coding' => 'coding-decoding-letter-patterns',
+            'chinese-substitution-coding' => 'coding-decoding-letter-patterns',
+            'word-analogy' => 'analogy-similarity',
+            'classification-odd-one-out' => 'classification-odd-one-out',
+            'number-series' => 'number-series',
+            'family-tree-basics' => 'blood-relations',
+            'direction-distance' => 'direction-sense-distance',
+            'syllogism-rules' => 'syllogism',
+            'logical-venn-diagrams' => 'logical-venn-diagrams',
+            'statement-assumptions-arguments' => 'statement-and-assumptions',
+            'order-and-ranking' => 'order-and-ranking',
+            'seating-arrangement' => 'seating-arrangement',
+            'clock-tricks' => 'clock',
+            'calendar-odd-days' => 'calendar',
+            'mirror-and-dice' => 'dice-and-cubes',
+            'paper-folding-water-images' => 'mirror-and-water-images',
+            'bodmas-symbol-substitution' => 'mathematical-operations-bodmas',
+            'coded-inequalities-rules' => 'inequalities',
+            'missing-number-matrix-puzzles' => 'missing-number-matrix',
+            'counting-triangles-and-cubes' => 'counting-of-figures',
+        ];
+
+        $existingChapters = Chapter::query()
+            ->where('subject_id', $subjectId)
+            ->pluck('id', 'slug');
+
         foreach ($chaptersData as $chIndex => $chData) {
-            $chapter = Chapter::query()->updateOrCreate(
-                ['subject_id' => $subjectId, 'slug' => $chData['slug']],
-                [
-                    'title_en' => $chData['title_en'],
-                    'title_hi' => $chData['title_hi'],
-                    'description_en' => $chData['description_en'],
-                    'description_hi' => $chData['description_hi'],
-                    'meta_title_en' => $chData['title_en'].' — Complete Notes | GyanPath',
-                    'meta_title_hi' => $chData['title_hi'].' — संपूर्ण नोट्स | ज्ञानपथ',
-                    'meta_description_en' => $chData['description_en'],
-                    'meta_description_hi' => $chData['description_hi'],
-                    'status' => ContentStatus::Published->value,
-                    'sort_order' => $chIndex + 1,
-                ]
-            );
+            $fallbackChapter = null;
 
             foreach ($chData['topics'] as $tIndex => $tData) {
-                $topic = Topic::query()->updateOrCreate(
-                    ['chapter_id' => $chapter->id, 'slug' => $tData['slug']],
+                $canonicalSlug = $canonicalChapterByTopic[$tData['slug']] ?? null;
+                $chapterId = $canonicalSlug ? $existingChapters->get($canonicalSlug) : null;
+
+                if (! $chapterId) {
+                    if (! $fallbackChapter) {
+                        /** @var Chapter $fallbackChapter */
+                        $fallbackChapter = $this->seedRecordSafely(
+                            Chapter::class,
+                            ['subject_id' => $subjectId, 'slug' => $chData['slug']],
+                            [
+                                'title_en' => $chData['title_en'],
+                                'title_hi' => $chData['title_hi'],
+                                'description_en' => $chData['description_en'],
+                                'description_hi' => $chData['description_hi'],
+                                'meta_title_en' => $chData['title_en'].' — Complete Notes | GyanPath',
+                                'meta_title_hi' => $chData['title_hi'].' — संपूर्ण नोट्स | ज्ञानपथ',
+                                'meta_description_en' => $chData['description_en'],
+                                'meta_description_hi' => $chData['description_hi'],
+                                'status' => ContentStatus::Published->value,
+                                'sort_order' => $chIndex + 1,
+                            ],
+                            ['title_hi', 'description_en', 'description_hi', 'meta_title_en', 'meta_title_hi', 'meta_description_en', 'meta_description_hi'],
+                        )['model'];
+                    }
+
+                    $chapterId = $fallbackChapter->id;
+                }
+
+                /** @var Topic $topic */
+                $topic = $this->seedRecordSafely(
+                    Topic::class,
+                    ['chapter_id' => $chapterId, 'slug' => $tData['slug']],
                     [
                         'title_en' => $tData['title_en'],
                         'title_hi' => $tData['title_hi'],
@@ -288,10 +318,13 @@ class SampleContentSeeder extends Seeder
                         'description_hi' => $tData['summary_hi'],
                         'status' => ContentStatus::Published->value,
                         'sort_order' => $tIndex + 1,
-                    ]
-                );
+                    ],
+                    ['title_hi', 'description_en', 'description_hi'],
+                )['model'];
 
-                $lesson = Lesson::query()->updateOrCreate(
+                /** @var Lesson $lesson */
+                $lesson = $this->seedRecordSafely(
+                    Lesson::class,
                     ['slug' => $tData['lesson_slug']],
                     [
                         'topic_id' => $topic->id,
@@ -310,8 +343,9 @@ class SampleContentSeeder extends Seeder
                         'status' => ContentStatus::Published->value,
                         'sort_order' => 1,
                         'published_at' => now(),
-                    ]
-                );
+                    ],
+                    ['title_hi', 'summary_en', 'summary_hi', 'content_en', 'content_hi', 'meta_title_en', 'meta_title_hi', 'meta_description_en', 'meta_description_hi'],
+                )['model'];
 
                 $lessonTagIds = collect($tData['tags'] ?? [])
                     ->map(fn (string $slug) => $tagIds[$slug] ?? null)
@@ -320,11 +354,11 @@ class SampleContentSeeder extends Seeder
                     ->all();
 
                 if (! empty($lessonTagIds)) {
-                    $lesson->tags()->sync($lessonTagIds);
+                    $lesson->tags()->syncWithoutDetaching($lessonTagIds);
                 }
 
                 foreach ($tData['questions'] ?? [] as $qData) {
-                    $question = $this->upsertQuestion($subjectId, $chapter->id, $topic->id, $qData);
+                    $question = $this->upsertQuestion($subjectId, $chapterId, $topic->id, $qData);
                     $questionMap[$qData['key']] = $question->id;
                 }
             }
@@ -345,7 +379,9 @@ class SampleContentSeeder extends Seeder
                 ->filter()
                 ->values();
 
-            $quiz = Quiz::query()->updateOrCreate(
+            /** @var Quiz $quiz */
+            $quiz = $this->seedRecordSafely(
+                Quiz::class,
                 ['slug' => $quizData['slug']],
                 [
                     'subject_id' => $subjectId,
@@ -365,15 +401,16 @@ class SampleContentSeeder extends Seeder
                     'status' => ContentStatus::Published->value,
                     'sort_order' => $quizData['sort_order'],
                     'published_at' => now(),
-                ]
-            );
+                ],
+                ['title_hi', 'description_en', 'description_hi', 'meta_title_en', 'meta_title_hi', 'meta_description_en', 'meta_description_hi'],
+            )['model'];
 
             $syncData = [];
             foreach ($ids as $index => $questionId) {
                 $syncData[$questionId] = ['marks' => 1, 'sort_order' => $index + 1];
             }
 
-            $quiz->questions()->sync($syncData);
+            $quiz->questions()->syncWithoutDetaching($syncData);
         }
     }
 
@@ -386,10 +423,13 @@ class SampleContentSeeder extends Seeder
         $ids = [];
 
         foreach ($items as $item) {
-            $tag = Tag::query()->updateOrCreate(
+            /** @var Tag $tag */
+            $tag = $this->seedRecordSafely(
+                Tag::class,
                 ['slug' => $item['slug']],
-                ['name_en' => $item['name_en'], 'name_hi' => $item['name_hi']]
-            );
+                ['name_en' => $item['name_en'], 'name_hi' => $item['name_hi']],
+                ['name_hi'],
+            )['model'];
             $ids[$item['slug']] = $tag->id;
         }
 
@@ -401,7 +441,9 @@ class SampleContentSeeder extends Seeder
      */
     private function upsertQuestion(int $subjectId, int $chapterId, int $topicId, array $qData): Question
     {
-        $question = Question::query()->updateOrCreate(
+        /** @var Question $question */
+        $question = $this->seedRecordSafely(
+            Question::class,
             ['topic_id' => $topicId, 'question_en' => $qData['question_en']],
             [
                 'subject_id' => $subjectId,
@@ -411,17 +453,20 @@ class SampleContentSeeder extends Seeder
                 'explanation_en' => $qData['explanation_en'],
                 'explanation_hi' => $qData['explanation_hi'],
                 'status' => ContentStatus::Published->value,
-            ]
-        );
+            ],
+            ['question_hi', 'explanation_en', 'explanation_hi'],
+        )['model'];
 
         foreach ($qData['options'] as $index => $opt) {
-            QuestionOption::query()->updateOrCreate(
+            $this->seedRecordSafely(
+                QuestionOption::class,
                 ['question_id' => $question->id, 'sort_order' => $index + 1],
                 [
                     'option_en' => $opt['en'],
                     'option_hi' => $opt['hi'],
                     'is_correct' => $opt['correct'],
-                ]
+                ],
+                ['option_hi'],
             );
         }
 
