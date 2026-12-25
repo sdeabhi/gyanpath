@@ -1,0 +1,150 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-sans: 'Inter', 'Noto Sans Devanagari', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-mono: 'Spline Sans Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    --color-brand-green: #04AA6D;
+    --color-brand-navy: #0F172A;
+
+    --color-primary: var(--gp-primary);
+    --color-on-primary: var(--gp-on-primary);
+    --color-primary-container: var(--gp-primary-container);
+    --color-on-primary-container: var(--gp-on-primary-container);
+
+    --color-secondary: var(--gp-secondary);
+    --color-on-secondary: var(--gp-on-secondary);
+    --color-secondary-container: var(--gp-secondary-container);
+    --color-on-secondary-container: var(--gp-on-secondary-container);
+
+    --color-background: var(--gp-background);
+    --color-on-background: var(--gp-on-background);
+    --color-surface: var(--gp-surface);
+    --color-surface-low: var(--gp-surface-low);
+    --color-surface-container: var(--gp-surface-container);
+    --color-surface-high: var(--gp-surface-high);
+    --color-on-surface: var(--gp-on-surface);
+    --color-on-surface-variant: var(--gp-on-surface-variant);
+
+    --color-outline: var(--gp-outline);
+    --color-outline-variant: var(--gp-outline-variant);
+
+    --color-success: #16A34A;
+    --color-success-container: #DCFCE7;
+    --color-on-success-container: #14532D;
+    --color-warning: #F59E0B;
+    --color-warning-container: #FEF3C7;
+    --color-on-warning-container: #78350F;
+    --color-error: var(--gp-error);
+    --color-error-container: var(--gp-error-container);
+    --color-on-error-container: var(--gp-on-error-container);
+
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 10px;
+    --radius-full: 9999px;
+
+    --spacing-gutter-xs: 4px;
+    --spacing-gutter-sm: 8px;
+    --spacing-gutter-md: 16px;
+    --spacing-gutter-lg: 24px;
+    --spacing-gutter-xl: 32px;
+    --spacing-section: 48px;
+}
+
+:root {
+    --gp-primary: #006D44;
+    --gp-on-primary: #FFFFFF;
+    --gp-primary-container: #04AA6D;
+    --gp-on-primary-container: #002111;
+
+    --gp-secondary: #0F172A;
+    --gp-on-secondary: #FFFFFF;
+    --gp-secondary-container: #E2E8F0;
+    --gp-on-secondary-container: #0F172A;
+
+    --gp-background: #F8FAFC;
+    --gp-on-background: #1E293B;
+    --gp-surface: #FFFFFF;
+    --gp-surface-low: #F8FAFC;
+    --gp-surface-container: #F1F5F9;
+    --gp-surface-high: #E2E8F0;
+    --gp-on-surface: #1E293B;
+    --gp-on-surface-variant: #64748B;
+
+    --gp-outline: #64748B;
+    --gp-outline-variant: #E2E8F0;
+
+    --gp-error: #DC2626;
+    --gp-error-container: #FEE2E2;
+    --gp-on-error-container: #7F1D1D;
+}
+
+.dark {
+    --gp-primary: #36C182;
+    --gp-on-primary: #002111;
+    --gp-primary-container: #04AA6D;
+    --gp-on-primary-container: #002111;
+
+    --gp-secondary: #CBD5E1;
+    --gp-on-secondary: #0F172A;
+    --gp-secondary-container: #334155;
+    --gp-on-secondary-container: #F1F5F9;
+
+    --gp-background: #0B1120;
+    --gp-on-background: #F1F5F9;
+    --gp-surface: #0F172A;
+    --gp-surface-low: #1E293B;
+    --gp-surface-container: #1E293B;
+    --gp-surface-high: #334155;
+    --gp-on-surface: #F1F5F9;
+    --gp-on-surface-variant: #94A3B8;
+
+    --gp-outline: #94A3B8;
+    --gp-outline-variant: #334155;
+
+    --gp-error: #F87171;
+    --gp-error-container: #7F1D1D;
+    --gp-on-error-container: #FEE2E2;
+}
+
+@layer base {
+    html {
+        font-family: var(--font-sans);
+        background-color: var(--gp-background);
+        color: var(--gp-on-background);
+    }
+
+    a,
+    button {
+        transition: color 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out, opacity 150ms ease-out;
+    }
+}
+
+.material-symbols-outlined {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    line-height: 1 !important;
+    box-sizing: content-box;
+    overflow: hidden;
+    white-space: nowrap;
+    direction: ltr;
+    vertical-align: middle;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
