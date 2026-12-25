@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CategoryRequest;
 use App\Models\Category;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -13,12 +14,16 @@ class CategoryController extends Controller
 {
     use InteractsWithAdminCrud;
 
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         $query = Category::query()->ordered()->withCount('subjects');
         $records = $this->applyIndexFilters($query, $request, ['name_en', 'name_hi', 'slug'])
             ->paginate($this->perPage())
             ->withQueryString();
+
+        if ($request->wantsJson()) {
+            return $this->respondPaginated($request, $records, __('admin.nav.categories'), []);
+        }
 
         $rows = $records->getCollection()->map(fn (Category $item): array => [
             'primary' => $item->name_en,

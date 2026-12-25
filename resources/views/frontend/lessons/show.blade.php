@@ -27,14 +27,14 @@
 
             <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
                 <x-ui.button variant="primary" icon="check_circle">
-                    Mark as Completed
+                    {{ __('messages.lesson.mark_completed') }}
                 </x-ui.button>
 
                 <div class="flex items-center gap-gutter-xs">
-                    <button type="button" aria-label="Bookmark lesson" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded-sm border border-outline-variant text-on-surface hover:bg-surface-container cursor-pointer">
+                    <button type="button" aria-label="{{ __('messages.lesson.bookmark') }}" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded-sm border border-outline-variant text-on-surface hover:bg-surface-container cursor-pointer">
                         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bookmark_border</span>
                     </button>
-                    <button type="button" aria-label="Share lesson" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded-sm border border-outline-variant text-on-surface hover:bg-surface-container cursor-pointer">
+                    <button type="button" aria-label="{{ __('messages.lesson.share') }}" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded-sm border border-outline-variant text-on-surface hover:bg-surface-container cursor-pointer">
                         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">share</span>
                     </button>
                 </div>
@@ -94,11 +94,11 @@
 
         @if ($relatedQuiz)
             <div>
-                <h2 class="text-[13px] font-medium text-on-surface mb-gutter-xs">Relevant Practice Test</h2>
+                <h2 class="text-[13px] font-medium text-on-surface mb-gutter-xs">{{ __('messages.lesson.relevant_quiz') }}</h2>
                 <a href="{{ route('quizzes.show', $relatedQuiz->slug) }}" class="block p-gutter-md rounded-sm bg-surface border border-outline-variant hover:border-primary">
                     <p class="text-[13px] font-medium text-primary">{{ $relatedQuiz->title }}</p>
                     <p class="text-sm text-on-surface-variant">
-                        {{ __('messages.questions_count', ['count' => $relatedQuiz->questions_count]) }} &bull; Bilingual
+                        {{ __('messages.questions_count', ['count' => $relatedQuiz->questions_count]) }} &bull; {{ __('messages.lesson.bilingual') }}
                     </p>
                 </a>
             </div>

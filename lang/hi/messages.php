@@ -49,4 +49,46 @@ return [
         'remember' => 'मुझे याद रखें',
         'unauthorized' => 'आपको एडमिन पैनल एक्सेस करने की अनुमति नहीं है।',
     ],
+
+    'pagination' => [
+        'label' => 'पृष्ठ संख्या',
+        'showing' => 'प्रदर्शित',
+        'to' => 'से',
+        'of' => 'कुल',
+        'results' => 'परिणाम',
+        'per_page' => 'प्रति पृष्ठ',
+        'prev' => 'पिछला',
+        'next' => 'अगला',
+    ],
+
+    'home' => [
+        'popular_subjects' => 'लोकप्रिय विषय',
+        'popular_subjects_subtitle' => 'व्यवस्थित अध्याय, टॉपिक-वार नोट्स और द्विभाषी अभ्यास सेट।',
+        'view_all_subjects' => 'सभी 15 विषय देखें →',
+        'explore_by_exam' => 'परीक्षा के अनुसार देखें',
+        'explore_by_exam_subtitle' => 'पाठ्यक्रम आधारित अध्ययन नोट्स और पिछले वर्षों के प्रश्न क्विज़ देखें।',
+        'popular_resources' => 'लोकप्रिय अध्ययन संसाधन',
+        'daily_practice' => 'दैनिक अभ्यास',
+        'why_learn' => 'ज्ञानपथ के साथ क्यों पढ़ें',
+        'hero_headline' => 'बेहतर सीखें। स्मार्ट तैयारी करें। तेजी से सफल हों।',
+        'practice_questions' => 'अभ्यास प्रश्न',
+    ],
+
+    'lesson' => [
+        'mark_completed' => 'पूर्ण चिह्नित करें',
+        'relevant_quiz' => 'संबंधित अभ्यास परीक्षा',
+        'bookmark' => 'पाठ सहेजें',
+        'share' => 'पाठ साझा करें',
+        'bilingual' => 'द्विभाषी',
+    ],
+
+    'subject' => [
+        'tutorial_suffix' => 'ट्यूटोरियल',
+        'chapter_directory' => 'अध्याय निर्देशिका',
+        'filter_placeholder' => 'अध्याय या टॉपिक खोजें (जैसे कोडिंग, इतिहास)...',
+        'related_tests' => 'संबंधित अभ्यास परीक्षाएं',
+        'difficulty' => 'कठिनाई स्तर',
+        'basic_to_pro' => 'मूल से उन्नत',
+        'study_time' => 'अध्ययन समय',
+    ],
 ];

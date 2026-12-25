@@ -13,6 +13,8 @@
 
     --color-brand-green: #04AA6D;
     --color-brand-navy: #0F172A;
+    --color-brand-navy-hover: #1E293B;
+    --color-brand-navy-muted: #94A3B8;
 
     --color-primary: var(--gp-primary);
     --color-on-primary: var(--gp-on-primary);

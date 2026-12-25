@@ -11,7 +11,7 @@
         <header class="flex flex-col gap-gutter-md">
             <div>
                 <h1 class="text-2xl sm:text-[32px] sm:leading-[40px] font-bold tracking-tight text-on-surface">
-                    {{ $subject->name }} Tutorial
+                    {{ $subject->name }} {{ __('messages.subject.tutorial_suffix') }}
                 </h1>
                 @if ($subject->description)
                     <p class="mt-gutter-xs text-[15px] leading-[24px] text-on-surface-variant">
@@ -22,10 +22,10 @@
 
             {{-- 4-Stat Summary Row --}}
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm">
-                <x-subject.stat-card label="Chapters" :value="$stats['chapters'] . ' ' . ($stats['chapters'] === 1 ? 'Chapter' : 'Chapters')" />
-                <x-subject.stat-card label="Topics" :value="$stats['lessons'] . ' ' . ($stats['lessons'] === 1 ? 'Lesson' : 'Lessons')" />
-                <x-subject.stat-card label="Difficulty" value="Basic to Pro" />
-                <x-subject.stat-card label="Study Time" :value="'~' . max(1, (int) ceil($stats['minutes'] / 60)) . ' Hours'" />
+                <x-subject.stat-card :label="__('nav.chapters')" :value="$stats['chapters']" />
+                <x-subject.stat-card :label="__('admin.nav.lessons')" :value="$stats['lessons']" />
+                <x-subject.stat-card :label="__('messages.subject.difficulty')" :value="__('messages.subject.basic_to_pro')" />
+                <x-subject.stat-card :label="__('messages.subject.study_time')" :value="'~' . max(1, (int) ceil($stats['minutes'] / 60)) . 'h'" />
             </div>
 
             {{-- Start Learning + Chapter Filter --}}
@@ -45,7 +45,7 @@
                     <input
                         id="chapter-filter"
                         type="search"
-                        placeholder="Filter chapters or topics (e.g. Coding, History)..."
+                        placeholder="{{ __('messages.subject.filter_placeholder') }}"
                         class="w-full min-h-[44px] px-gutter-md rounded-sm border border-outline-variant bg-surface text-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
                     >
                 </div>
@@ -58,7 +58,7 @@
         {{-- Chapter Directory --}}
         <section id="chapter-directory" class="flex flex-col gap-gutter-md">
             <div class="flex items-center justify-between gap-gutter-sm">
-                <h2 class="text-xl font-semibold text-on-surface">Chapter Directory</h2>
+                <h2 class="text-xl font-semibold text-on-surface">{{ __('messages.subject.chapter_directory') }}</h2>
                 <span class="text-xs font-medium text-on-surface-variant tabular-nums">
                     Showing {{ $chapters->count() }} {{ $chapters->count() === 1 ? 'chapter' : 'chapters' }}
                 </span>
@@ -84,7 +84,7 @@
         @if ($relatedQuizzes->isNotEmpty())
             <div>
                 <h2 class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-gutter-sm">
-                    Related Practice Tests
+                    {{ __('messages.subject.related_tests') }}
                 </h2>
                 <div class="flex flex-col gap-gutter-sm">
                     @foreach ($relatedQuizzes as $quiz)

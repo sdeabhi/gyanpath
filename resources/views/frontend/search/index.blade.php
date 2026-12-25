@@ -42,7 +42,7 @@
                         @endforeach
                     </div>
                     <div class="mt-gutter-md">
-                        {{ $lessons->links() }}
+                        <x-ui.pagination :paginator="$lessons" :show-per-page="false" />
                     </div>
                 </section>
             @endif

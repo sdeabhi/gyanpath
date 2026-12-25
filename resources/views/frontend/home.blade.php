@@ -5,9 +5,9 @@
     {{-- Popular Subjects --}}
     <section id="subjects" class="max-w-[1440px] mx-auto px-gutter-lg py-section">
         <x-ui.section-header
-            title="Popular Subjects"
-            subtitle="Structured chapters, topic-wise notes, and bilingual practice sets."
-            action-label="View all 15 subjects →"
+            :title="__('messages.home.popular_subjects')"
+            :subtitle="__('messages.home.popular_subjects_subtitle')"
+            :action-label="__('messages.home.view_all_subjects')"
             :action-href="route('categories.index')"
         />
 
@@ -29,8 +29,8 @@
     <section id="exams" class="bg-surface border-y border-outline-variant py-section">
         <div class="max-w-[1440px] mx-auto px-gutter-lg">
             <x-ui.section-header
-                title="Explore by Exam"
-                subtitle="Jump directly to syllabus-aligned study notes and previous year pattern quizzes."
+                :title="__('messages.home.explore_by_exam')"
+                :subtitle="__('messages.home.explore_by_exam_subtitle')"
             />
 
             <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-gutter-md">
@@ -48,7 +48,7 @@
     {{-- Popular Learning Resources & Daily Practice --}}
     <section id="daily-practice" class="max-w-[1440px] mx-auto px-gutter-lg py-section grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">
         <div class="lg:col-span-5 flex flex-col gap-gutter-md">
-            <h2 class="text-2xl font-semibold tracking-tight text-on-surface">Popular Learning Resources</h2>
+            <h2 class="text-2xl font-semibold tracking-tight text-on-surface">{{ __('messages.home.popular_resources') }}</h2>
 
             <div class="bg-surface border border-outline-variant rounded-sm divide-y divide-outline-variant">
                 @forelse ($recentLessons as $lesson)
@@ -70,7 +70,7 @@
         </div>
 
         <div class="lg:col-span-7 flex flex-col gap-gutter-md">
-            <h2 class="text-2xl font-semibold tracking-tight text-on-surface">Daily Practice</h2>
+            <h2 class="text-2xl font-semibold tracking-tight text-on-surface">{{ __('messages.home.daily_practice') }}</h2>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md items-stretch">
                 @foreach ($practiceCards as $card)
@@ -90,7 +90,7 @@
     {{-- Why Learn With Us --}}
     <section class="bg-surface border-t border-outline-variant py-section">
         <div class="max-w-[1440px] mx-auto px-gutter-lg">
-            <h2 class="text-2xl font-semibold tracking-tight text-on-surface mb-gutter-lg">Why Learn With GyanPath</h2>
+            <h2 class="text-2xl font-semibold tracking-tight text-on-surface mb-gutter-lg">{{ __('messages.home.why_learn') }}</h2>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-md">
                 @foreach ($features as $feature)

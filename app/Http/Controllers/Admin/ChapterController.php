@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ChapterRequest;
 use App\Models\Chapter;
 use App\Models\Subject;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -14,12 +15,16 @@ class ChapterController extends Controller
 {
     use InteractsWithAdminCrud;
 
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         $query = Chapter::query()->ordered()->with('subject')->withCount('topics');
         $records = $this->applyIndexFilters($query, $request, ['title_en', 'title_hi', 'slug'])
             ->paginate($this->perPage())
             ->withQueryString();
+
+        if ($request->wantsJson()) {
+            return $this->respondPaginated($request, $records, __('admin.nav.chapters'), []);
+        }
 
         $rows = $records->getCollection()->map(fn (Chapter $item): array => [
             'primary' => $item->title_en,

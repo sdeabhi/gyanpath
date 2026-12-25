@@ -13,7 +13,7 @@
         </div>
 
         <div class="mt-gutter-lg">
-            {{ $quizzes->links() }}
+            <x-ui.pagination :paginator="$quizzes" :show-per-page="false" />
         </div>
     @else
         <x-ui.empty-state />

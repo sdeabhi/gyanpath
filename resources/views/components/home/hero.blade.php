@@ -8,7 +8,7 @@
         </span>
 
         <h1 class="text-[30px] leading-[38px] sm:text-[44px] sm:leading-[52px] font-bold tracking-[-0.5px] text-on-surface text-balance">
-            Learn Better. Prepare Smarter. Succeed Faster.
+            {{ __('messages.home.hero_headline') }}
         </h1>
 
         <p class="text-[17px] leading-[28px] text-on-surface-variant max-w-2xl text-pretty">
@@ -37,7 +37,7 @@
             </x-ui.button>
 
             <x-ui.button :href="route('quizzes.index')" variant="secondary" icon="quiz" class="px-gutter-xl">
-                Practice Questions
+                {{ __('messages.home.practice_questions') }}
             </x-ui.button>
         </div>
     </div>

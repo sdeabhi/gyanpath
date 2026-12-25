@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Chapter;
 use App\Models\Lesson;
 use App\Models\Quiz;
 use App\Models\Subject;
@@ -15,11 +16,17 @@ class SitemapController extends Controller
     {
         $categories = Category::query()->published()->ordered()->get(['slug', 'updated_at']);
         $subjects = Subject::query()->published()->ordered()->get(['slug', 'updated_at']);
+        $chapters = Chapter::query()
+            ->published()
+            ->whereHas('subject', fn ($query) => $query->published())
+            ->with('subject:id,slug')
+            ->ordered()
+            ->get(['id', 'subject_id', 'slug', 'updated_at']);
         $lessons = Lesson::query()->published()->ordered()->get(['slug', 'updated_at']);
         $quizzes = Quiz::query()->published()->ordered()->get(['slug', 'updated_at']);
 
         return response()
-            ->view('frontend.sitemap', compact('categories', 'subjects', 'lessons', 'quizzes'))
+            ->view('frontend.sitemap', compact('categories', 'subjects', 'chapters', 'lessons', 'quizzes'))
             ->header('Content-Type', 'application/xml; charset=UTF-8');
     }
 }

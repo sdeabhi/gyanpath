@@ -126,7 +126,7 @@
                                 @endif
 
                                 @if (! empty($row['delete_url']))
-                                    <form method="POST" action="{{ $row['delete_url'] }}" onsubmit="return confirm('{{ __('admin.actions.confirm_delete') }}');">
+                                    <form method="POST" action="{{ $row['delete_url'] }}" data-confirm="{{ __('admin.actions.confirm_delete') }}">
                                         @csrf
                                         @method('DELETE')
                                         <button
@@ -146,7 +146,7 @@
         </x-admin.data-table>
 
         <div class="mt-gutter-lg">
-            {{ $records->links() }}
+            <x-ui.pagination :paginator="$records" :api-mode="true" />
         </div>
     @else
         <x-ui.empty-state />

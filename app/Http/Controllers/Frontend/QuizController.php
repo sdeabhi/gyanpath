@@ -6,15 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Models\Quiz;
 use App\Services\Content\NavigationService;
 use App\Services\Quiz\QuizService;
+use App\Support\PaginationHelper;
 use App\Support\SeoMeta;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class QuizController extends Controller
 {
-    public function index(QuizService $quizService, NavigationService $navigation): View
+    public function index(Request $request, QuizService $quizService, NavigationService $navigation): View
     {
         $categories = $navigation->getPublishedNavigation();
-        $quizzes = $quizService->getPublishedQuizzes(config('gyanpath.pagination.quizzes', 12));
+        $quizzes = $quizService->getPublishedQuizzes(PaginationHelper::perPage($request, 'quizzes'), $request);
 
         $seo = new SeoMeta(
             title: __('nav.quizzes'),

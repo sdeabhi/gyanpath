@@ -7,6 +7,7 @@ use App\Http\Requests\Frontend\SearchRequest;
 use App\Models\Lesson;
 use App\Models\Subject;
 use App\Services\Content\NavigationService;
+use App\Support\PaginationHelper;
 use App\Support\SeoMeta;
 use Illuminate\View\View;
 
@@ -31,7 +32,7 @@ class SearchController extends Controller
                 ->limit(10)
                 ->get();
 
-            $lessons = Lesson::query()
+            $lessonQuery = Lesson::query()
                 ->published()
                 ->where(function ($builder) use ($query): void {
                     $builder->where('title_en', 'like', "%{$query}%")
@@ -40,9 +41,9 @@ class SearchController extends Controller
                         ->orWhere('summary_hi', 'like', "%{$query}%");
                 })
                 ->with('topic.chapter.subject')
-                ->ordered()
-                ->paginate(config('gyanpath.pagination.search', 15))
-                ->withQueryString();
+                ->ordered();
+
+            $lessons = PaginationHelper::paginate($lessonQuery, $request, 'search');
         }
 
         $seo = new SeoMeta(

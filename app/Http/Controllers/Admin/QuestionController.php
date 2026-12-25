@@ -8,6 +8,7 @@ use App\Models\Chapter;
 use App\Models\Question;
 use App\Models\Subject;
 use App\Models\Topic;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -16,12 +17,16 @@ class QuestionController extends Controller
 {
     use InteractsWithAdminCrud;
 
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         $query = Question::query()->latest('updated_at')->with('subject')->withCount('options');
         $records = $this->applyIndexFilters($query, $request, ['question_en', 'question_hi'])
             ->paginate($this->perPage())
             ->withQueryString();
+
+        if ($request->wantsJson()) {
+            return $this->respondPaginated($request, $records, __('admin.nav.questions'), []);
+        }
 
         $rows = $records->getCollection()->map(fn (Question $item): array => [
             'primary' => str($item->question_en)->limit(80)->toString(),
