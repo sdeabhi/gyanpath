@@ -35,20 +35,6 @@ class ModuleController extends Controller
         ]);
     }
 
-    public function media(): View
-    {
-        return view('admin.modules.platform', [
-            'title' => __('admin.nav.media'),
-            'subtitle' => __('admin.modules.media_subtitle'),
-            'cards' => [],
-            'emptyMessage' => __('admin.modules.media_empty'),
-            'details' => [
-                ['label' => __('admin.platform.filesystem_disk'), 'value' => (string) config('filesystems.default')],
-                ['label' => __('admin.platform.public_path'), 'value' => 'storage/app/public'],
-            ],
-        ]);
-    }
-
     public function localization(): View
     {
         $locales = config('gyanpath.locales', []);
@@ -72,24 +58,6 @@ class ModuleController extends Controller
                 ['label' => __('admin.platform.app_locale'), 'value' => (string) config('app.locale')],
                 ['label' => __('admin.platform.fallback_locale'), 'value' => (string) config('app.fallback_locale')],
                 ['label' => __('admin.platform.translation_files'), 'value' => 'lang/en/, lang/hi/'],
-            ],
-        ]);
-    }
-
-    public function settings(): View
-    {
-        return view('admin.modules.platform', [
-            'title' => __('admin.nav.settings'),
-            'subtitle' => __('admin.modules.settings_subtitle'),
-            'cards' => [],
-            'emptyMessage' => null,
-            'details' => [
-                ['label' => __('admin.platform.app_name'), 'value' => (string) config('app.name')],
-                ['label' => __('admin.platform.environment'), 'value' => (string) config('app.env')],
-                ['label' => __('admin.platform.timezone'), 'value' => (string) config('app.timezone')],
-                ['label' => __('admin.platform.db_driver'), 'value' => (string) config('database.default')],
-                ['label' => __('admin.platform.cache_store'), 'value' => (string) config('cache.default')],
-                ['label' => __('admin.platform.session_driver'), 'value' => (string) config('session.driver')],
             ],
         ]);
     }

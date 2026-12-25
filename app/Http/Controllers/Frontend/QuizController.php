@@ -30,7 +30,21 @@ class QuizController extends Controller
     {
         abort_unless($quiz->status->value === 'published', 404);
 
-        $quiz->load(['subject', 'questions' => fn ($q) => $q->published()->with('options')]);
+        $quiz->load([
+            'subject',
+            'questions' => fn ($q) => $q->published()->with('options'),
+        ]);
+
+        if ($quiz->subject) {
+            $quiz->subject->load([
+                'chapters' => fn ($q) => $q->published()->ordered()->with([
+                    'topics' => fn ($tq) => $tq->published()->ordered()->with([
+                        'lessons' => fn ($lq) => $lq->published()->ordered(),
+                    ]),
+                ]),
+                'quizzes' => fn ($q) => $q->published()->ordered(),
+            ]);
+        }
         $categories = $navigation->getPublishedNavigation();
 
         $seo = new SeoMeta(

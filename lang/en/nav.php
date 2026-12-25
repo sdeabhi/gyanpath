@@ -30,8 +30,4 @@ return [
     'sitemap_xml' => 'Sitemap (XML)',
     'menu' => 'Menu',
     'on_this_page' => 'On This Page',
-    'footer_reasoning' => 'Reasoning',
-    'footer_up_gk' => 'Uttar Pradesh GK',
-    'footer_math' => 'Mathematics',
-    'footer_languages' => 'English & Hindi',
 ];

@@ -7,7 +7,7 @@
         <x-ui.section-header
             :title="__('messages.home.popular_subjects')"
             :subtitle="__('messages.home.popular_subjects_subtitle')"
-            :action-label="__('messages.home.view_all_subjects')"
+            :action-label="__('messages.home.view_all_subjects', ['count' => $totalSubjects])"
             :action-href="route('subjects.index')"
         />
 

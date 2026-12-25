@@ -26,18 +26,21 @@
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
-                <x-ui.button variant="primary" icon="check_circle">
-                    {{ __('messages.lesson.mark_completed') }}
-                </x-ui.button>
+                <p class="text-xs font-medium text-on-surface-variant">
+                    {{ $subject?->name }}@if ($chapter) &bull; {{ $chapter->title }}@endif
+                </p>
 
-                <div class="flex items-center gap-gutter-xs">
-                    <button type="button" aria-label="{{ __('messages.lesson.bookmark') }}" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded-sm border border-outline-variant text-on-surface hover:bg-surface-container cursor-pointer">
-                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bookmark_border</span>
-                    </button>
-                    <button type="button" aria-label="{{ __('messages.lesson.share') }}" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded-sm border border-outline-variant text-on-surface hover:bg-surface-container cursor-pointer">
-                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">share</span>
-                    </button>
-                </div>
+                <button
+                    type="button"
+                    data-share-btn
+                    data-share-title="{{ $lesson->title }}"
+                    data-copied-label="{{ __('messages.lesson.link_copied') }}"
+                    aria-label="{{ __('messages.lesson.share') }}"
+                    class="inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-md rounded-sm border border-outline-variant text-sm font-medium text-on-surface hover:border-primary hover:text-primary cursor-pointer"
+                >
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">share</span>
+                    <span data-share-label>{{ __('messages.lesson.share') }}</span>
+                </button>
             </div>
         </header>
 

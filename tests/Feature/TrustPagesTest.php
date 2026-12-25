@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use Database\Seeders\PageSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -11,6 +12,8 @@ class TrustPagesTest extends TestCase
 
     public function test_trust_and_policy_pages_load_successfully(): void
     {
+        $this->seed(PageSeeder::class);
+
         $routes = [
             'pages.about' => 'About Us',
             'pages.contact' => 'Contact Us',

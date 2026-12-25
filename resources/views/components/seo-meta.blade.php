@@ -2,7 +2,8 @@
 
 @php
     $resolvedTitle = $seo?->resolvedTitle() ?? config('app.name', 'GyanPath');
-    $resolvedDescription = $seo?->description ?: __('messages.seo.home_description');
+    $resolvedDescription = $seo?->description
+        ?: (\App\Models\SiteSetting::getValue('default_meta_description') ?? __('messages.seo.home_description'));
     $resolvedCanonical = $seo?->resolvedCanonical() ?? url()->current();
     $resolvedOgType = $seo?->ogType ?? 'website';
     $resolvedRobots = app()->isProduction()

@@ -9,7 +9,7 @@
     @php
         $subjectQuizzes = $activeSubject->relationLoaded('quizzes')
             ? $activeSubject->quizzes
-            : $activeSubject->quizzes()->published()->ordered()->get();
+            : collect();
         $isSubjectHome = request()->routeIs('subjects.show');
     @endphp
 

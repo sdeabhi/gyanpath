@@ -130,10 +130,68 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    document.querySelectorAll('[data-copy-url]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const url = btn.getAttribute('data-copy-url') || '';
+            const label = btn.querySelector('[data-copy-label]');
+            const copiedText = btn.getAttribute('data-copied-label') || 'Copied!';
+            const originalText = label?.textContent;
+
+            if (url && navigator.clipboard?.writeText) {
+                try {
+                    await navigator.clipboard.writeText(url);
+                    if (label) {
+                        label.textContent = copiedText;
+                        window.setTimeout(() => {
+                            label.textContent = originalText;
+                        }, 2000);
+                    }
+                } catch {
+                    // Clipboard blocked silently
+                }
+            }
+        });
+    });
+
+    document.querySelectorAll('[data-share-btn]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const url = window.location.href;
+            const title = btn.getAttribute('data-share-title') || document.title;
+            const label = btn.querySelector('[data-share-label]');
+            const copiedText = btn.getAttribute('data-copied-label') || 'Copied!';
+            const originalText = label?.textContent;
+
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title, url });
+                    return;
+                } catch {
+                    // User dismissed or share unavailable — fall through to clipboard
+                }
+            }
+
+            if (navigator.clipboard?.writeText) {
+                try {
+                    await navigator.clipboard.writeText(url);
+                    if (label) {
+                        label.textContent = copiedText;
+                        window.setTimeout(() => {
+                            label.textContent = originalText;
+                        }, 2000);
+                    }
+                } catch {
+                    // Clipboard blocked silently
+                }
+            }
+        });
+    });
+
     document.querySelectorAll('[data-mcq-group]').forEach((group) => {
         const section = group.closest('section');
         const feedback = section?.querySelector('[data-mcq-feedback]');
         const options = group.querySelectorAll('[data-mcq-option]');
+        const correctMsg = group.getAttribute('data-correct-msg') || 'Correct answer!';
+        const incorrectMsg = group.getAttribute('data-incorrect-msg') || 'Not quite — try another option.';
 
         options.forEach((btn) => {
             btn.addEventListener('click', () => {
@@ -148,14 +206,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (feedback) {
                         feedback.hidden = false;
                         feedback.className = 'text-sm px-gutter-md py-gutter-sm rounded-sm bg-success-container text-on-success-container';
-                        feedback.textContent = 'Correct answer!';
+                        feedback.textContent = correctMsg;
                     }
                 } else {
                     btn.classList.add('border-error', 'bg-error-container');
                     if (feedback) {
                         feedback.hidden = false;
                         feedback.className = 'text-sm px-gutter-md py-gutter-sm rounded-sm bg-error-container text-on-error-container';
-                        feedback.textContent = 'Not quite — try another option.';
+                        feedback.textContent = incorrectMsg;
                     }
                 }
             });

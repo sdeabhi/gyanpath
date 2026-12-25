@@ -60,7 +60,7 @@
             <div class="flex items-center justify-between gap-gutter-sm">
                 <h2 class="text-xl font-semibold text-on-surface">{{ __('messages.subject.chapter_directory') }}</h2>
                 <span class="text-xs font-medium text-on-surface-variant tabular-nums">
-                    Showing {{ $chapters->count() }} {{ $chapters->count() === 1 ? 'chapter' : 'chapters' }}
+                    {{ trans_choice('messages.subject.showing_chapters', $chapters->count(), ['count' => $chapters->count()]) }}
                 </span>
             </div>
 
@@ -91,7 +91,7 @@
                         <a href="{{ route('quizzes.show', $quiz->slug) }}" class="block p-gutter-md rounded-sm bg-surface border border-outline-variant hover:border-primary">
                             <p class="text-[13px] font-medium text-primary">{{ $quiz->title }}</p>
                             <p class="text-xs text-on-surface-variant mt-0.5">
-                                {{ __('messages.questions_count', ['count' => $quiz->questions_count]) }} &bull; {{ $quiz->duration_minutes }} mins
+                                {{ __('messages.questions_count', ['count' => $quiz->questions_count]) }} &bull; {{ __('messages.subject.minutes_short', ['minutes' => $quiz->duration_minutes]) }}
                             </p>
                         </a>
                     @endforeach

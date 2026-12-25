@@ -45,4 +45,8 @@ Route::controller(PageController::class)->group(function (): void {
     Route::get('/terms', 'show')->defaults('page', 'terms')->name('pages.terms');
     Route::get('/disclaimer', 'show')->defaults('page', 'disclaimer')->name('pages.disclaimer');
     Route::get('/editorial-policy', 'show')->defaults('page', 'editorial-policy')->name('pages.editorial');
+
+    Route::get('/{page}', 'show')
+        ->where('page', '^(?!admin$|api$|categories$|subjects$|lessons$|quizzes$|search$|locale$|sitemap\.xml$|robots\.txt$|up$|storage$|build$)[A-Za-z0-9\-_]+$')
+        ->name('pages.show');
 });

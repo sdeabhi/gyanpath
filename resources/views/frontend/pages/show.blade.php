@@ -6,18 +6,21 @@
             <h1 class="text-2xl sm:text-[32px] sm:leading-[40px] font-bold tracking-tight text-on-surface">
                 {{ $pageTitle }}
             </h1>
-            <p class="mt-gutter-xs text-[15px] leading-[24px] text-on-surface-variant">
-                {{ $pageDescription }}
-            </p>
+            @if ($pageDescription)
+                <p class="mt-gutter-xs text-[15px] leading-[24px] text-on-surface-variant">
+                    {{ $pageDescription }}
+                </p>
+            @endif
         </header>
 
-        <div class="flex flex-col gap-gutter-lg">
-            @foreach ($sections as $section)
-                <section class="flex flex-col gap-gutter-xs">
-                    <h2 class="text-lg font-semibold text-on-surface">{{ $section['heading'] }}</h2>
-                    <p class="text-[15px] leading-[24px] text-on-surface-variant">{{ $section['body'] }}</p>
-                </section>
-            @endforeach
-        </div>
+        <article class="text-[15px] leading-[26px] text-on-surface-variant space-y-4">
+            {!! nl2br(e($pageContent ?? '')) !!}
+        </article>
+
+        @if (! empty($contactEmail))
+            <div class="rounded-sm border border-outline-variant bg-surface p-gutter-md text-sm text-on-surface">
+                <a href="mailto:{{ $contactEmail }}" class="font-medium text-primary hover:underline">{{ $contactEmail }}</a>
+            </div>
+        @endif
     </div>
 </x-app-layout>

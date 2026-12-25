@@ -95,6 +95,8 @@ class SubjectController extends Controller
             ->limit(4)
             ->get();
 
+        $subject->setRelation('quizzes', $relatedQuizzes);
+
         $seo = new SeoMeta(
             title: $subject->localized('meta_title') ?: "{$subject->name} Tutorial",
             description: $subject->localized('meta_description') ?: ($subject->description ?? ''),

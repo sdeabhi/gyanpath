@@ -19,7 +19,8 @@ class HomePageTest extends TestCase
         $response->assertOk();
         $response->assertSee('GyanPath');
         $response->assertSee('Reasoning');
-        $response->assertSee('Indian Constitution');
+        $response->assertSee('INDIAN CONSTITUTION');
+        $response->assertSee('View all 15 subjects');
         $response->assertSee('<link rel="canonical"', false);
     }
 }

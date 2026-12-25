@@ -31,6 +31,22 @@
     @endif
 </head>
 <body class="min-h-screen flex flex-col bg-background text-on-background antialiased">
+    @php
+        $announcementEnabled = \App\Models\SiteSetting::getBool('announcement_enabled', false);
+        $announcementText = $announcementEnabled ? \App\Models\SiteSetting::getValue('announcement_text') : null;
+        $announcementUrl = $announcementEnabled ? \App\Models\SiteSetting::getValue('announcement_url') : null;
+    @endphp
+
+    @if ($announcementEnabled && $announcementText)
+        <div class="bg-primary text-on-primary text-xs sm:text-sm py-gutter-xs px-gutter-md text-center font-medium">
+            @if ($announcementUrl)
+                <a href="{{ $announcementUrl }}" class="hover:underline">{{ $announcementText }}</a>
+            @else
+                <span>{{ $announcementText }}</span>
+            @endif
+        </div>
+    @endif
+
     <x-header :categories="$categories" :show-sidebar-toggle="$showSidebar" />
 
     @if ($showSidebar)
@@ -95,6 +111,6 @@
         </main>
     @endif
 
-    <x-footer />
+    <x-footer :categories="$categories" />
 </body>
 </html>
