@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Chapter;
 use App\Models\Lesson;
+use App\Models\Page;
 use App\Models\Question;
 use App\Models\Quiz;
 use App\Models\Subject;
@@ -27,6 +28,7 @@ class DashboardController extends Controller
             $this->summarizeStatus(Lesson::class, 'admin.nav.lessons', 'admin.lessons.index', 'article'),
             $this->summarizeStatus(Question::class, 'admin.nav.questions', 'admin.questions.index', 'help'),
             $this->summarizeStatus(Quiz::class, 'admin.nav.quizzes', 'admin.quizzes.index', 'quiz'),
+            $this->summarizeStatus(Page::class, 'admin.nav.pages', 'admin.pages.index', 'description'),
         ];
 
         $totalUsers = User::query()->count();

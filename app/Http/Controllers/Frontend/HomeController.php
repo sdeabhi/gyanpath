@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Models\Lesson;
+use App\Models\Quiz;
+use App\Models\SiteSetting;
 use App\Models\Subject;
+use App\Models\Tag;
 use App\Services\Content\NavigationService;
 use App\Support\SeoMeta;
 use Illuminate\View\View;
@@ -14,82 +17,70 @@ class HomeController extends Controller
     public function __invoke(NavigationService $navigation): View
     {
         $categories = $navigation->getPublishedNavigation();
+        $totalSubjects = $categories->flatMap->subjects->count();
+        $subjectsLimit = SiteSetting::getInt('home_featured_subjects_count', 8, 1, 24);
+        $lessonsLimit = SiteSetting::getInt('home_recent_lessons_count', 4, 1, 20);
 
         $featuredSubjects = Subject::query()
             ->published()
             ->ordered()
             ->with('category')
             ->withCount(['chapters' => fn ($query) => $query->published()])
-            ->limit(8)
+            ->limit($subjectsLimit)
             ->get();
 
         $recentLessons = Lesson::query()
             ->published()
             ->latest('published_at')
             ->with('topic.chapter.subject')
-            ->limit(4)
+            ->limit($lessonsLimit)
             ->get();
 
-        $popularTags = [
-            'UP GK Ancient History',
-            'Coding-Decoding',
-            'Indian Constitution',
-            'Percentage Formulas',
-            'Full Forms',
-        ];
+        $popularTags = Tag::query()
+            ->whereHas('lessons', fn ($query) => $query->published())
+            ->orderBy('name_en')
+            ->limit(6)
+            ->get()
+            ->map(fn (Tag $tag): string => $tag->localized('name'))
+            ->values()
+            ->all();
 
-        $exams = [
-            ['title' => 'SSC Exams', 'subtitle' => 'CGL, CHSL, MTS'],
-            ['title' => 'Railway Exams', 'subtitle' => 'RRB NTPC, Group D'],
-            ['title' => 'Banking Exams', 'subtitle' => 'IBPS PO, Clerk, SBI'],
-            ['title' => 'UP Police', 'subtitle' => 'Constable, SI'],
-            ['title' => 'UPSSSC', 'subtitle' => 'PET, Lekhpal, VDO'],
-            ['title' => 'Bihar Police', 'subtitle' => 'BPSC, CSBC'],
-            ['title' => 'State Govt', 'subtitle' => 'PCS & Clerical'],
-        ];
+        $practiceCards = Quiz::query()
+            ->published()
+            ->ordered()
+            ->with('subject')
+            ->withCount('questions')
+            ->limit(4)
+            ->get()
+            ->values()
+            ->map(fn (Quiz $quiz, int $index): array => [
+                'badge' => $quiz->subject?->name ?? __('nav.quizzes'),
+                'title' => $quiz->title,
+                'description' => $quiz->description ?: __('messages.questions_count', ['count' => $quiz->questions_count]).' • '.__('messages.duration_minutes', ['minutes' => $quiz->duration_minutes]),
+                'ctaLabel' => __('messages.home.start_quiz'),
+                'ctaHref' => route('quizzes.show', $quiz->slug),
+                'primary' => $index === 0,
+            ])
+            ->all();
 
-        $practiceCards = [
-            [
-                'badge' => 'Updated Daily',
-                'title' => 'Daily MCQ Challenge',
-                'description' => '15 mixed questions on Current Affairs & Static GK.',
-                'ctaLabel' => 'Start Challenge',
-                'ctaHref' => route('quizzes.index'),
-                'primary' => true,
-            ],
-            [
-                'badge' => 'Bilingual (EN / HI)',
-                'title' => 'General Knowledge Questions',
-                'description' => 'History, Geography, Polity & UP/Bihar Special.',
-                'ctaLabel' => 'Practice GK',
-                'ctaHref' => route('subjects.show', 'general-knowledge'),
-                'primary' => false,
-            ],
-            [
-                'badge' => 'Speed Builder',
-                'title' => 'Reasoning Practice',
-                'description' => 'Number Series, Analogy, Syllogism & Puzzles.',
-                'ctaLabel' => 'Practice Reasoning',
-                'ctaHref' => route('subjects.show', 'reasoning'),
-                'primary' => false,
-            ],
-            [
-                'badge' => 'Step-by-Step Solutions',
-                'title' => 'Mathematics Practice',
-                'description' => 'Arithmetic & Advance Maths with shortcut methods.',
-                'ctaLabel' => 'Practice Maths',
-                'ctaHref' => route('subjects.show', 'mathematics'),
-                'primary' => false,
-            ],
-        ];
+        if (count($practiceCards) < 4) {
+            $needed = 4 - count($practiceCards);
+            $fallbackSubjects = $featuredSubjects->take($needed)->values();
 
-        $features = [
-            ['icon' => 'account_tree', 'title' => 'Structured Learning', 'description' => 'Subject → Chapter → Topic hierarchy for zero confusion.'],
-            ['icon' => 'auto_stories', 'title' => 'Easy Explanations', 'description' => 'Clear English & Hindi notes built for fast revision.'],
-            ['icon' => 'checklist', 'title' => 'Topic-Wise Study', 'description' => 'Mark completed topics and track syllabus coverage.'],
-            ['icon' => 'fact_check', 'title' => 'Practice Questions', 'description' => 'Instant MCQ feedback with detailed explanations.'],
-            ['icon' => 'bolt', 'title' => 'Free & Lightweight', 'description' => 'Loads rapidly on Android phones and slow networks.'],
-        ];
+            foreach ($fallbackSubjects as $subject) {
+                $practiceCards[] = [
+                    'badge' => $subject->category?->name ?? __('nav.subjects'),
+                    'title' => $subject->name,
+                    'description' => $subject->description ?: __('messages.view_subject'),
+                    'ctaLabel' => __('messages.start_learning'),
+                    'ctaHref' => route('subjects.show', $subject->slug),
+                    'primary' => empty($practiceCards),
+                ];
+            }
+        }
+
+        $exams = (array) __('messages.home.exams');
+        $features = (array) __('messages.home.features');
 
         $seo = new SeoMeta(
             title: __('messages.seo.home_title'),
@@ -98,6 +89,7 @@ class HomeController extends Controller
 
         return view('frontend.home', compact(
             'categories',
+            'totalSubjects',
             'featuredSubjects',
             'recentLessons',
             'popularTags',

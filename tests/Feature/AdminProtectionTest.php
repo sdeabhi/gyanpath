@@ -66,6 +66,7 @@ class AdminProtectionTest extends TestCase
             'admin.questions.index',
             'admin.question-options.index',
             'admin.quizzes.index',
+            'admin.pages.index',
             'admin.users.index',
             'admin.seo.index',
             'admin.media.index',

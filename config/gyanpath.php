@@ -58,11 +58,12 @@ return [
             'group' => 'admin.groups.platform',
             'items' => [
                 ['label' => 'admin.nav.users', 'route' => 'admin.users.index', 'pattern' => 'admin.users.*', 'icon' => 'group'],
+                ['label' => 'admin.nav.pages', 'route' => 'admin.pages.index', 'pattern' => 'admin.pages.*', 'icon' => 'description'],
                 ['label' => 'admin.nav.seo', 'route' => 'admin.seo.index', 'pattern' => 'admin.seo.*', 'icon' => 'travel_explore'],
                 ['label' => 'admin.nav.media', 'route' => 'admin.media.index', 'pattern' => 'admin.media.*', 'icon' => 'perm_media'],
                 ['label' => 'admin.nav.localization', 'route' => 'admin.localization.index', 'pattern' => 'admin.localization.*', 'icon' => 'translate'],
                 ['label' => 'admin.nav.settings', 'route' => 'admin.settings.index', 'pattern' => 'admin.settings.*', 'icon' => 'settings'],
-                ['label' => 'admin.nav.api_docs', 'route' => 'api.docs', 'pattern' => 'api.docs', 'icon' => 'description'],
+                ['label' => 'admin.nav.api_docs', 'route' => 'api.docs', 'pattern' => 'api.docs', 'icon' => 'code'],
             ],
         ],
     ],

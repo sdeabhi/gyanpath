@@ -143,14 +143,43 @@ class SecurityHardeningTest extends TestCase
         $service = app(NavigationService::class);
         $admin = $this->adminUser();
 
-        $service->getPublishedNavigation();
+        $cat = Category::query()->create([
+            'slug' => 'general-studies',
+            'name_en' => 'General Studies',
+            'status' => ContentStatus::Published->value,
+            'sort_order' => 1,
+        ]);
+        Subject::query()->create([
+            'category_id' => $cat->id,
+            'slug' => 'history',
+            'name_en' => 'History',
+            'status' => ContentStatus::Published->value,
+            'sort_order' => 1,
+        ]);
+
+        // First call populates plain array cache (safe with serializable_classes => false)
+        $first = $service->getPublishedNavigation();
         $this->assertTrue(Cache::has(NavigationService::CACHE_KEY));
+        $cachedRaw = Cache::get(NavigationService::CACHE_KEY);
+        $this->assertIsArray($cachedRaw);
+        $this->assertIsArray($cachedRaw[0]['attributes']);
+        $this->assertIsArray($cachedRaw[0]['subjects'][0]);
+
+        // Second call hydrates Eloquent models & relations cleanly from plain arrays
+        $second = $service->getPublishedNavigation();
+        $this->assertSame($first->first()->slug, $second->first()->slug);
+        $this->assertSame('history', $second->first()->subjects->first()->slug);
+
+        // Stale non-array cache value is safely rebuilt instead of returning __PHP_Incomplete_Class
+        Cache::put(NavigationService::CACHE_KEY, new \stdClass, now()->addMinutes(5));
+        $recovered = $service->getPublishedNavigation();
+        $this->assertSame('general-studies', $recovered->first()->slug);
 
         $this->actingAs($admin)
             ->postJson(route('admin.categories.store'), [
                 'name_en' => 'New Nav Category',
                 'status' => ContentStatus::Published->value,
-                'sort_order' => 1,
+                'sort_order' => 2,
             ])
             ->assertCreated();
 

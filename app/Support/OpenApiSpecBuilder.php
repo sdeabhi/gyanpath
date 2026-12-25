@@ -35,6 +35,9 @@ class OpenApiSpecBuilder
                 ['name' => 'Questions', 'description' => 'MCQ Question Bank CRUD & Pagination'],
                 ['name' => 'Question Options', 'description' => 'MCQ Option CRUD & Pagination'],
                 ['name' => 'Quizzes', 'description' => 'Quiz & Mock Test CRUD & Pagination'],
+                ['name' => 'Pages', 'description' => 'Trust & Policy Pages CRUD & Pagination'],
+                ['name' => 'Settings', 'description' => 'Dynamic Site Settings API'],
+                ['name' => 'Media', 'description' => 'Secure Image Upload & Media Library API'],
                 ['name' => 'Users', 'description' => 'Admin & User Management CRUD'],
                 ['name' => 'Utilities', 'description' => 'Health, Sitemap, and Locale Switching'],
             ],
@@ -191,6 +194,7 @@ class OpenApiSpecBuilder
             ['path' => 'questions', 'tag' => 'Questions', 'schema' => 'QuestionInput', 'hasStatus' => true, 'filters' => [['name' => 'subject_id', 'type' => 'integer'], ['name' => 'chapter_id', 'type' => 'integer'], ['name' => 'topic_id', 'type' => 'integer'], ['name' => 'difficulty', 'type' => 'string', 'enum' => ['easy', 'medium', 'hard']]]],
             ['path' => 'question-options', 'tag' => 'Question Options', 'schema' => 'QuestionOptionInput', 'hasStatus' => false, 'filters' => [['name' => 'question_id', 'type' => 'integer'], ['name' => 'is_correct', 'type' => 'boolean']]],
             ['path' => 'quizzes', 'tag' => 'Quizzes', 'schema' => 'QuizInput', 'hasStatus' => true, 'filters' => [['name' => 'subject_id', 'type' => 'integer'], ['name' => 'chapter_id', 'type' => 'integer']]],
+            ['path' => 'pages', 'tag' => 'Pages', 'schema' => 'PageInput', 'hasStatus' => true, 'filters' => []],
             ['path' => 'users', 'tag' => 'Users', 'schema' => 'UserInput', 'hasStatus' => false, 'filters' => [['name' => 'role', 'type' => 'string', 'enum' => ['admin', 'editor', 'student']], ['name' => 'is_active', 'type' => 'boolean']]],
         ];
 
@@ -304,6 +308,64 @@ class OpenApiSpecBuilder
                 ],
             ];
         }
+
+        $paths['/admin/settings'] = [
+            'get' => [
+                'tags' => ['Settings'],
+                'summary' => 'Fetch all dynamic bilingual site settings',
+                'responses' => [
+                    '200' => ['description' => 'Settings object { data }'],
+                    '401' => ['description' => 'Unauthenticated JSON response'],
+                    '403' => ['description' => 'Authenticated user is not an active admin'],
+                ],
+            ],
+            'put' => [
+                'tags' => ['Settings'],
+                'summary' => 'Update dynamic site settings and invalidate cache',
+                'responses' => [
+                    '200' => ['description' => 'Updated settings { message, data }'],
+                    '401' => ['description' => 'Unauthenticated JSON response'],
+                    '403' => ['description' => 'Authenticated user is not an active admin'],
+                    '422' => ['description' => 'Validation error'],
+                ],
+            ],
+        ];
+
+        $paths['/admin/media'] = [
+            'get' => [
+                'tags' => ['Media'],
+                'summary' => 'List uploaded media images',
+                'responses' => [
+                    '200' => ['description' => 'List of media files { data }'],
+                    '401' => ['description' => 'Unauthenticated JSON response'],
+                    '403' => ['description' => 'Authenticated user is not an active admin'],
+                ],
+            ],
+            'post' => [
+                'tags' => ['Media'],
+                'summary' => 'Upload JPG/PNG/WebP image (max 2MB, rate-limited 30/min)',
+                'responses' => [
+                    '201' => ['description' => 'Uploaded media metadata { message, data }'],
+                    '401' => ['description' => 'Unauthenticated JSON response'],
+                    '403' => ['description' => 'Authenticated user is not an active admin'],
+                    '422' => ['description' => 'Invalid file type, size, or dimensions'],
+                    '429' => ['description' => 'Rate limit exceeded (30/min)'],
+                ],
+            ],
+        ];
+
+        $paths['/admin/media/{filename}'] = [
+            'delete' => [
+                'tags' => ['Media'],
+                'summary' => 'Delete an uploaded media image by filename',
+                'responses' => [
+                    '200' => ['description' => 'Deleted { message }'],
+                    '401' => ['description' => 'Unauthenticated JSON response'],
+                    '403' => ['description' => 'Authenticated user is not an active admin'],
+                    '404' => ['description' => 'Media file not found'],
+                ],
+            ],
+        ];
 
         return $paths;
     }
@@ -490,6 +552,21 @@ class OpenApiSpecBuilder
                     'status' => $statusProp,
                     'sort_order' => ['type' => 'integer', 'minimum' => 0],
                     'questions' => ['type' => 'array', 'items' => ['type' => 'integer']],
+                ], $seoProps),
+            ],
+            'PageInput' => [
+                'type' => 'object',
+                'required' => ['title_en', 'status', 'sort_order'],
+                'properties' => array_merge([
+                    'slug' => ['type' => 'string', 'example' => 'about'],
+                    'title_en' => ['type' => 'string'],
+                    'title_hi' => ['type' => 'string', 'nullable' => true],
+                    'description_en' => ['type' => 'string', 'nullable' => true],
+                    'description_hi' => ['type' => 'string', 'nullable' => true],
+                    'content_en' => ['type' => 'string', 'nullable' => true],
+                    'content_hi' => ['type' => 'string', 'nullable' => true],
+                    'status' => $statusProp,
+                    'sort_order' => ['type' => 'integer', 'minimum' => 0],
                 ], $seoProps),
             ],
             'UserInput' => [

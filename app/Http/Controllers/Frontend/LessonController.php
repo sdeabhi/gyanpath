@@ -30,6 +30,7 @@ class LessonController extends Controller
                         'lessons' => fn ($lq) => $lq->published()->ordered(),
                     ]),
                 ]),
+                'quizzes' => fn ($q) => $q->published()->ordered(),
             ]);
 
             $orderedLessons = $subject->chapters

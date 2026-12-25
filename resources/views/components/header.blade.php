@@ -78,7 +78,7 @@
                     >
                         {{ strtoupper(__('nav.all_subjects')) }}
                     </a>
-                    @foreach ($categories->flatMap->subjects->take(15) as $navSubject)
+                    @foreach ($categories->flatMap->subjects as $navSubject)
                         <a
                             href="{{ route('subjects.show', $navSubject->slug) }}"
                             class="px-gutter-md h-10 inline-flex items-center text-xs font-medium tracking-wide whitespace-nowrap shrink-0 {{ request()->is('subjects/' . $navSubject->slug . '*') ? 'bg-primary text-on-primary' : 'text-white/90 hover:bg-brand-navy-hover' }}"

@@ -1,3 +1,10 @@
+@props(['categories' => collect()])
+
+@php
+    $footerSubjects = $categories->flatMap->subjects->take(4);
+    $footerAbout = \App\Models\SiteSetting::getValue('footer_about', __('messages.footer_about'));
+@endphp
+
 <footer class="bg-brand-navy text-white py-section border-t border-outline-variant">
     <div class="max-w-[1440px] mx-auto px-gutter-lg grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-xl">
         <div class="flex flex-col gap-gutter-sm">
@@ -8,16 +15,17 @@
                 <span class="text-xl font-semibold">{{ config('app.name', 'GyanPath') }}</span>
             </div>
             <p class="text-sm text-brand-navy-muted leading-relaxed">
-                {{ __('messages.footer_about') }}
+                {{ $footerAbout }}
             </p>
         </div>
 
         <div class="flex flex-col gap-gutter-xs">
             <h3 class="text-sm font-semibold mb-gutter-xs">{{ __('nav.all_subjects') }}</h3>
-            <a href="{{ route('subjects.show', 'reasoning') }}" class="text-sm text-brand-navy-muted hover:text-white">{{ __('nav.footer_reasoning') }}</a>
-            <a href="{{ route('subjects.show', 'uttar-pradesh-gk') }}" class="text-sm text-brand-navy-muted hover:text-white">{{ __('nav.footer_up_gk') }}</a>
-            <a href="{{ route('subjects.show', 'mathematics') }}" class="text-sm text-brand-navy-muted hover:text-white">{{ __('nav.footer_math') }}</a>
-            <a href="{{ route('subjects.show', 'english') }}" class="text-sm text-brand-navy-muted hover:text-white">{{ __('nav.footer_languages') }}</a>
+            @forelse ($footerSubjects as $footerSubject)
+                <a href="{{ route('subjects.show', $footerSubject->slug) }}" class="text-sm text-brand-navy-muted hover:text-white">{{ $footerSubject->name }}</a>
+            @empty
+                <a href="{{ route('subjects.index') }}" class="text-sm text-brand-navy-muted hover:text-white">{{ __('nav.explore_subjects') }}</a>
+            @endforelse
         </div>
 
         <div class="flex flex-col gap-gutter-xs">

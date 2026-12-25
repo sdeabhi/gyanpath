@@ -7,8 +7,14 @@
             <x-ui.button :href="route('admin.lessons.index')" variant="primary" icon="article">
                 {{ __('admin.nav.lessons') }}
             </x-ui.button>
-            <x-ui.button :href="route('admin.quizzes.index')" variant="secondary" icon="quiz">
-                {{ __('admin.nav.quizzes') }}
+            <x-ui.button :href="route('admin.pages.index')" variant="secondary" icon="description">
+                {{ __('admin.nav.pages') }}
+            </x-ui.button>
+            <x-ui.button :href="route('admin.media.index')" variant="secondary" icon="perm_media">
+                {{ __('admin.nav.media') }}
+            </x-ui.button>
+            <x-ui.button :href="route('admin.settings.index')" variant="secondary" icon="settings">
+                {{ __('admin.nav.settings') }}
             </x-ui.button>
         </x-slot:actions>
     </x-admin.page-header>

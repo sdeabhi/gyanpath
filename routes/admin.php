@@ -5,10 +5,13 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ChapterController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\LessonController;
+use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\ModuleController;
+use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\QuestionController;
 use App\Http\Controllers\Admin\QuestionOptionController;
 use App\Http\Controllers\Admin\QuizController;
+use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\TagController;
 use App\Http\Controllers\Admin\TopicController;
@@ -39,12 +42,20 @@ Route::middleware(['auth', 'admin', 'throttle:admin-api'])->group(function (): v
         ->parameters(['question-options' => 'questionOption'])
         ->except(['show']);
     Route::resource('quizzes', QuizController::class)->except(['show']);
+    Route::resource('pages', PageController::class)->except(['show']);
     Route::resource('users', UserController::class)->except(['show']);
+
+    Route::get('/media', [MediaController::class, 'index'])->name('media.index');
+    Route::post('/media', [MediaController::class, 'store'])
+        ->middleware('throttle:30,1')
+        ->name('media.store');
+    Route::delete('/media/{filename}', [MediaController::class, 'destroy'])->name('media.destroy');
+
+    Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
+    Route::put('/settings', [SettingController::class, 'update'])->name('settings.update');
 
     Route::controller(ModuleController::class)->group(function (): void {
         Route::get('/seo', 'seo')->name('seo.index');
-        Route::get('/media', 'media')->name('media.index');
         Route::get('/localization', 'localization')->name('localization.index');
-        Route::get('/settings', 'settings')->name('settings.index');
     });
 });
