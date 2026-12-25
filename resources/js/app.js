@@ -1,31 +1,27 @@
 import './bootstrap';
 
+function bindDrawer(drawerId, openIds, closeIds) {
+    const drawer = document.getElementById(drawerId);
+    if (!drawer) {
+        return;
+    }
+
+    openIds.forEach((id) => {
+        document.getElementById(id)?.addEventListener('click', () => {
+            drawer.hidden = false;
+        });
+    });
+
+    closeIds.forEach((id) => {
+        document.getElementById(id)?.addEventListener('click', () => {
+            drawer.hidden = true;
+        });
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
-    const drawer = document.getElementById('mobile-drawer');
-    const openTriggers = [
-        document.getElementById('sidebar-toggle'),
-        document.getElementById('chapters-chip-btn'),
-    ].filter(Boolean);
-    const closeTriggers = [
-        document.getElementById('close-drawer-btn'),
-        document.getElementById('drawer-backdrop'),
-    ].filter(Boolean);
-
-    openTriggers.forEach((btn) => {
-        btn.addEventListener('click', () => {
-            if (drawer) {
-                drawer.hidden = false;
-            }
-        });
-    });
-
-    closeTriggers.forEach((el) => {
-        el.addEventListener('click', () => {
-            if (drawer) {
-                drawer.hidden = true;
-            }
-        });
-    });
+    bindDrawer('mobile-drawer', ['sidebar-toggle', 'chapters-chip-btn'], ['close-drawer-btn', 'drawer-backdrop']);
+    bindDrawer('admin-mobile-drawer', ['admin-sidebar-toggle'], ['admin-close-drawer-btn', 'admin-drawer-backdrop']);
 
     const themeBtn = document.getElementById('theme-toggle');
     if (themeBtn) {

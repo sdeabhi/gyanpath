@@ -20,6 +20,45 @@ return [
         'lessons' => 15,
         'quizzes' => 12,
         'search' => 15,
+        'admin' => 15,
+    ],
+
+    'admin_menu' => [
+        [
+            'group' => 'admin.groups.overview',
+            'items' => [
+                ['label' => 'admin.nav.dashboard', 'route' => 'admin.dashboard', 'pattern' => 'admin.dashboard', 'icon' => 'dashboard'],
+            ],
+        ],
+        [
+            'group' => 'admin.groups.content',
+            'items' => [
+                ['label' => 'admin.nav.categories', 'route' => 'admin.categories.index', 'pattern' => 'admin.categories.*', 'icon' => 'folder'],
+                ['label' => 'admin.nav.subjects', 'route' => 'admin.subjects.index', 'pattern' => 'admin.subjects.*', 'icon' => 'menu_book'],
+                ['label' => 'admin.nav.chapters', 'route' => 'admin.chapters.index', 'pattern' => 'admin.chapters.*', 'icon' => 'auto_stories'],
+                ['label' => 'admin.nav.topics', 'route' => 'admin.topics.index', 'pattern' => 'admin.topics.*', 'icon' => 'topic'],
+                ['label' => 'admin.nav.lessons', 'route' => 'admin.lessons.index', 'pattern' => 'admin.lessons.*', 'icon' => 'article'],
+                ['label' => 'admin.nav.tags', 'route' => 'admin.tags.index', 'pattern' => 'admin.tags.*', 'icon' => 'label'],
+            ],
+        ],
+        [
+            'group' => 'admin.groups.assessment',
+            'items' => [
+                ['label' => 'admin.nav.questions', 'route' => 'admin.questions.index', 'pattern' => 'admin.questions.*', 'icon' => 'help'],
+                ['label' => 'admin.nav.question_options', 'route' => 'admin.question-options.index', 'pattern' => 'admin.question-options.*', 'icon' => 'checklist'],
+                ['label' => 'admin.nav.quizzes', 'route' => 'admin.quizzes.index', 'pattern' => 'admin.quizzes.*', 'icon' => 'quiz'],
+            ],
+        ],
+        [
+            'group' => 'admin.groups.platform',
+            'items' => [
+                ['label' => 'admin.nav.users', 'route' => 'admin.users.index', 'pattern' => 'admin.users.*', 'icon' => 'group'],
+                ['label' => 'admin.nav.seo', 'route' => 'admin.seo.index', 'pattern' => 'admin.seo.*', 'icon' => 'travel_explore'],
+                ['label' => 'admin.nav.media', 'route' => 'admin.media.index', 'pattern' => 'admin.media.*', 'icon' => 'perm_media'],
+                ['label' => 'admin.nav.localization', 'route' => 'admin.localization.index', 'pattern' => 'admin.localization.*', 'icon' => 'translate'],
+                ['label' => 'admin.nav.settings', 'route' => 'admin.settings.index', 'pattern' => 'admin.settings.*', 'icon' => 'settings'],
+            ],
+        ],
     ],
 
     'initial_categories' => [
