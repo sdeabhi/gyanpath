@@ -5,6 +5,7 @@ namespace App\Http\Requests\Admin;
 use App\Enums\UserRole;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 class UserRequest extends FormRequest
 {
@@ -29,7 +30,12 @@ class UserRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($userId)],
-            'password' => [$isUpdate ? 'nullable' : 'required', 'string', 'min:8', 'confirmed'],
+            'password' => [
+                $isUpdate ? 'nullable' : 'required',
+                'string',
+                Password::min(12)->letters()->mixedCase()->numbers()->symbols(),
+                'confirmed',
+            ],
             'role' => ['required', Rule::in(UserRole::values())],
             'preferred_locale' => ['required', Rule::in($supportedLocales)],
             'is_active' => ['required', 'boolean'],

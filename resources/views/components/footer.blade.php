@@ -14,10 +14,10 @@
 
         <div class="flex flex-col gap-gutter-xs">
             <h3 class="text-sm font-semibold mb-gutter-xs">{{ __('nav.all_subjects') }}</h3>
-            <a href="{{ route('subjects.show', 'reasoning') }}" class="text-sm text-brand-navy-muted hover:text-white">Reasoning</a>
-            <a href="{{ route('subjects.show', 'uttar-pradesh-gk') }}" class="text-sm text-brand-navy-muted hover:text-white">Uttar Pradesh GK</a>
-            <a href="{{ route('subjects.show', 'mathematics') }}" class="text-sm text-brand-navy-muted hover:text-white">Mathematics</a>
-            <a href="{{ route('subjects.show', 'english') }}" class="text-sm text-brand-navy-muted hover:text-white">English &amp; Hindi</a>
+            <a href="{{ route('subjects.show', 'reasoning') }}" class="text-sm text-brand-navy-muted hover:text-white">{{ __('nav.footer_reasoning') }}</a>
+            <a href="{{ route('subjects.show', 'uttar-pradesh-gk') }}" class="text-sm text-brand-navy-muted hover:text-white">{{ __('nav.footer_up_gk') }}</a>
+            <a href="{{ route('subjects.show', 'mathematics') }}" class="text-sm text-brand-navy-muted hover:text-white">{{ __('nav.footer_math') }}</a>
+            <a href="{{ route('subjects.show', 'english') }}" class="text-sm text-brand-navy-muted hover:text-white">{{ __('nav.footer_languages') }}</a>
         </div>
 
         <div class="flex flex-col gap-gutter-xs">

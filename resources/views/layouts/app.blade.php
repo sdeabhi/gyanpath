@@ -20,7 +20,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Spline+Sans+Mono:wght@500&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
 
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         if (localStorage.getItem('gyanpath_theme') === 'dark') {
             document.documentElement.classList.add('dark');
         }
@@ -67,7 +67,7 @@
                 </div>
             </main>
 
-            <aside aria-label="On This Page" class="hidden lg:block bg-background border-l border-outline-variant p-gutter-md sticky top-24 max-h-[calc(100vh-6rem)] overflow-y-auto">
+            <aside aria-label="{{ __('nav.on_this_page') }}" class="hidden lg:block bg-background border-l border-outline-variant p-gutter-md sticky top-24 max-h-[calc(100vh-6rem)] overflow-y-auto">
                 <div class="flex flex-col gap-gutter-lg">
                     @isset($rightSidebar)
                         {{ $rightSidebar }}

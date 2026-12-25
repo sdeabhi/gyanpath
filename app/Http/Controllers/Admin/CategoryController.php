@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CategoryRequest;
 use App\Models\Category;
+use App\Services\Content\NavigationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,9 +17,17 @@ class CategoryController extends Controller
 
     public function index(Request $request): View|JsonResponse
     {
-        $query = Category::query()->ordered()->withCount('subjects');
-        $records = $this->applyIndexFilters($query, $request, ['name_en', 'name_hi', 'slug'])
-            ->paginate($this->perPage())
+        $query = Category::query()->withCount('subjects');
+        $records = $this->applyIndexFilters(
+            $query,
+            $request,
+            ['name_en', 'name_hi', 'slug'],
+            hasStatus: true,
+            allowedSorts: ['sort_order', 'name_en', 'updated_at', 'id'],
+            defaultSort: 'sort_order',
+            defaultDirection: 'asc',
+        )
+            ->paginate($this->perPage($request))
             ->withQueryString();
 
         if ($request->wantsJson()) {
@@ -44,6 +53,12 @@ class CategoryController extends Controller
             'createUrl' => route('admin.categories.create'),
             'filterAction' => route('admin.categories.index'),
             'statusOptions' => $this->statusOptions(),
+            'sortOptions' => [
+                'sort_order' => __('admin.actions.sort_order_label'),
+                'name_en' => __('admin.actions.sort_name'),
+                'updated_at' => __('admin.actions.sort_updated'),
+            ],
+            'directionOptions' => $this->sortDirectionOptions(),
         ]);
     }
 
@@ -56,13 +71,12 @@ class CategoryController extends Controller
         ]);
     }
 
-    public function store(CategoryRequest $request): RedirectResponse
+    public function store(CategoryRequest $request): RedirectResponse|JsonResponse
     {
-        Category::query()->create($request->validated());
+        $category = Category::query()->create($request->validated());
+        NavigationService::clearCache();
 
-        return redirect()
-            ->route('admin.categories.index')
-            ->with('success', __('admin.actions.created', ['item' => __('admin.form.category')]));
+        return $this->respondCreated($request, $category, 'admin.categories.index', __('admin.form.category'));
     }
 
     public function edit(Category $category): View
@@ -74,21 +88,19 @@ class CategoryController extends Controller
         ]);
     }
 
-    public function update(CategoryRequest $request, Category $category): RedirectResponse
+    public function update(CategoryRequest $request, Category $category): RedirectResponse|JsonResponse
     {
         $category->update($request->validated());
+        NavigationService::clearCache();
 
-        return redirect()
-            ->route('admin.categories.index')
-            ->with('success', __('admin.actions.updated', ['item' => __('admin.form.category')]));
+        return $this->respondUpdated($request, $category->fresh(), 'admin.categories.index', __('admin.form.category'));
     }
 
-    public function destroy(Category $category): RedirectResponse
+    public function destroy(Request $request, Category $category): RedirectResponse|JsonResponse
     {
         $category->delete();
+        NavigationService::clearCache();
 
-        return redirect()
-            ->route('admin.categories.index')
-            ->with('success', __('admin.actions.deleted', ['item' => __('admin.form.category')]));
+        return $this->respondDeleted($request, 'admin.categories.index', __('admin.form.category'));
     }
 }

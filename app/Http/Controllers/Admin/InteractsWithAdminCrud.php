@@ -5,10 +5,14 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\ContentStatus;
 use App\Enums\ContentType;
 use App\Support\PaginationHelper;
+use App\Support\SqlHelper;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
 trait InteractsWithAdminCrud
@@ -73,15 +77,89 @@ trait InteractsWithAdminCrud
     }
 
     /**
-     * @param  array<int, string>  $searchableColumns
+     * Return 201 JSON for API clients or redirect with success flash for HTML forms.
      */
-    protected function applyIndexFilters(Builder $query, Request $request, array $searchableColumns, bool $hasStatus = true): Builder
+    protected function respondCreated(Request $request, Model $model, string $redirectRoute, string $itemLabel): RedirectResponse|JsonResponse
     {
+        $message = __('admin.actions.created', ['item' => $itemLabel]);
+
+        if ($request->wantsJson()) {
+            return response()->json(['message' => $message, 'data' => $model], 201);
+        }
+
+        return redirect()->route($redirectRoute)->with('success', $message);
+    }
+
+    /**
+     * Return 200 JSON for API clients or redirect with success flash for HTML forms.
+     */
+    protected function respondUpdated(Request $request, Model $model, string $redirectRoute, string $itemLabel): RedirectResponse|JsonResponse
+    {
+        $message = __('admin.actions.updated', ['item' => $itemLabel]);
+
+        if ($request->wantsJson()) {
+            return response()->json(['message' => $message, 'data' => $model]);
+        }
+
+        return redirect()->route($redirectRoute)->with('success', $message);
+    }
+
+    /**
+     * Return 200 JSON for API clients or redirect with success flash for HTML forms.
+     */
+    protected function respondDeleted(Request $request, string $redirectRoute, string $itemLabel): RedirectResponse|JsonResponse
+    {
+        Log::info('Admin deleted resource', [
+            'actor_id' => $request->user()?->id,
+            'resource' => $itemLabel,
+            'route' => $request->route()?->getName(),
+            'params' => $request->route()?->originalParameters() ?? [],
+            'ip' => $request->ip(),
+        ]);
+
+        $message = __('admin.actions.deleted', ['item' => $itemLabel]);
+
+        if ($request->wantsJson()) {
+            return response()->json(['message' => $message]);
+        }
+
+        return redirect()->route($redirectRoute)->with('success', $message);
+    }
+
+    /**
+     * Return error JSON for API clients or redirect with error flash for HTML forms.
+     */
+    protected function respondError(Request $request, string $redirectRoute, string $message, int $status = 422): RedirectResponse|JsonResponse
+    {
+        if ($request->wantsJson()) {
+            return response()->json(['message' => $message], $status);
+        }
+
+        return redirect()->route($redirectRoute)->with('error', $message);
+    }
+
+    /**
+     * Apply search, status, exact-match filters, and whitelisted sorting.
+     *
+     * @param  array<int, string>  $searchableColumns
+     * @param  array<string, string>  $exactFilters  Map of query param => database column
+     * @param  array<int, string>  $allowedSorts
+     */
+    protected function applyIndexFilters(
+        Builder $query,
+        Request $request,
+        array $searchableColumns,
+        bool $hasStatus = true,
+        array $exactFilters = [],
+        array $allowedSorts = [],
+        string $defaultSort = 'id',
+        string $defaultDirection = 'desc',
+    ): Builder {
         $search = trim((string) $request->query('q', ''));
         if ($search !== '') {
             $query->where(function (Builder $builder) use ($search, $searchableColumns): void {
                 foreach ($searchableColumns as $column) {
-                    $builder->orWhere($column, 'like', "%{$search}%");
+                    SqlHelper::whereLike($builder, $column, $search, or: true);
                 }
             });
         }
@@ -93,6 +171,37 @@ trait InteractsWithAdminCrud
             }
         }
 
+        foreach ($exactFilters as $param => $column) {
+            $value = $request->query($param);
+            if ($value !== null && $value !== '') {
+                if (in_array($value, ['true', 'false'], true)) {
+                    $value = $value === 'true' ? 1 : 0;
+                }
+                $query->where($column, $value);
+            }
+        }
+
+        if (! empty($allowedSorts)) {
+            $requestedSort = (string) $request->query('sort', $defaultSort);
+            $sortColumn = in_array($requestedSort, $allowedSorts, true) ? $requestedSort : $defaultSort;
+
+            $requestedDir = strtolower((string) $request->query('direction', $defaultDirection));
+            $direction = in_array($requestedDir, ['asc', 'desc'], true) ? $requestedDir : $defaultDirection;
+
+            $query->orderBy($sortColumn, $direction);
+        }
+
         return $query;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function sortDirectionOptions(): array
+    {
+        return [
+            'asc' => __('admin.actions.sort_asc'),
+            'desc' => __('admin.actions.sort_desc'),
+        ];
     }
 }

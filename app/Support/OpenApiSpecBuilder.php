@@ -87,6 +87,18 @@ class OpenApiSpecBuilder
                 'description' => 'Filter records by content status.',
                 'schema' => ['type' => 'string', 'enum' => ['draft', 'published', 'archived']],
             ],
+            'SortParam' => [
+                'name' => 'sort',
+                'in' => 'query',
+                'description' => 'Whitelisted column name to sort by (invalid values fall back to default sort).',
+                'schema' => ['type' => 'string'],
+            ],
+            'DirectionParam' => [
+                'name' => 'direction',
+                'in' => 'query',
+                'description' => 'Sort direction.',
+                'schema' => ['type' => 'string', 'enum' => ['asc', 'desc']],
+            ],
             'IdPathParam' => [
                 'name' => 'id',
                 'in' => 'path',
@@ -170,16 +182,16 @@ class OpenApiSpecBuilder
         ];
 
         $resources = [
-            ['path' => 'categories', 'tag' => 'Categories', 'schema' => 'CategoryInput', 'hasStatus' => true],
-            ['path' => 'subjects', 'tag' => 'Subjects', 'schema' => 'SubjectInput', 'hasStatus' => true],
-            ['path' => 'chapters', 'tag' => 'Chapters', 'schema' => 'ChapterInput', 'hasStatus' => true],
-            ['path' => 'topics', 'tag' => 'Topics', 'schema' => 'TopicInput', 'hasStatus' => true],
-            ['path' => 'lessons', 'tag' => 'Lessons', 'schema' => 'LessonInput', 'hasStatus' => true],
-            ['path' => 'tags', 'tag' => 'Tags', 'schema' => 'TagInput', 'hasStatus' => false],
-            ['path' => 'questions', 'tag' => 'Questions', 'schema' => 'QuestionInput', 'hasStatus' => true],
-            ['path' => 'question-options', 'tag' => 'Question Options', 'schema' => 'QuestionOptionInput', 'hasStatus' => false],
-            ['path' => 'quizzes', 'tag' => 'Quizzes', 'schema' => 'QuizInput', 'hasStatus' => true],
-            ['path' => 'users', 'tag' => 'Users', 'schema' => 'UserInput', 'hasStatus' => false],
+            ['path' => 'categories', 'tag' => 'Categories', 'schema' => 'CategoryInput', 'hasStatus' => true, 'filters' => []],
+            ['path' => 'subjects', 'tag' => 'Subjects', 'schema' => 'SubjectInput', 'hasStatus' => true, 'filters' => [['name' => 'category_id', 'type' => 'integer']]],
+            ['path' => 'chapters', 'tag' => 'Chapters', 'schema' => 'ChapterInput', 'hasStatus' => true, 'filters' => [['name' => 'subject_id', 'type' => 'integer']]],
+            ['path' => 'topics', 'tag' => 'Topics', 'schema' => 'TopicInput', 'hasStatus' => true, 'filters' => [['name' => 'chapter_id', 'type' => 'integer']]],
+            ['path' => 'lessons', 'tag' => 'Lessons', 'schema' => 'LessonInput', 'hasStatus' => true, 'filters' => [['name' => 'topic_id', 'type' => 'integer'], ['name' => 'content_type', 'type' => 'string', 'enum' => ['lesson', 'article', 'notes', 'practice', 'quiz']]]],
+            ['path' => 'tags', 'tag' => 'Tags', 'schema' => 'TagInput', 'hasStatus' => false, 'filters' => []],
+            ['path' => 'questions', 'tag' => 'Questions', 'schema' => 'QuestionInput', 'hasStatus' => true, 'filters' => [['name' => 'subject_id', 'type' => 'integer'], ['name' => 'chapter_id', 'type' => 'integer'], ['name' => 'topic_id', 'type' => 'integer'], ['name' => 'difficulty', 'type' => 'string', 'enum' => ['easy', 'medium', 'hard']]]],
+            ['path' => 'question-options', 'tag' => 'Question Options', 'schema' => 'QuestionOptionInput', 'hasStatus' => false, 'filters' => [['name' => 'question_id', 'type' => 'integer'], ['name' => 'is_correct', 'type' => 'boolean']]],
+            ['path' => 'quizzes', 'tag' => 'Quizzes', 'schema' => 'QuizInput', 'hasStatus' => true, 'filters' => [['name' => 'subject_id', 'type' => 'integer'], ['name' => 'chapter_id', 'type' => 'integer']]],
+            ['path' => 'users', 'tag' => 'Users', 'schema' => 'UserInput', 'hasStatus' => false, 'filters' => [['name' => 'role', 'type' => 'string', 'enum' => ['admin', 'editor', 'student']], ['name' => 'is_active', 'type' => 'boolean']]],
         ];
 
         foreach ($resources as $res) {
@@ -195,10 +207,27 @@ class OpenApiSpecBuilder
                 $params[] = ['$ref' => '#/components/parameters/StatusParam'];
             }
 
+            foreach ($res['filters'] as $filter) {
+                $schema = ['type' => $filter['type']];
+                if (isset($filter['enum'])) {
+                    $schema['enum'] = $filter['enum'];
+                }
+                $params[] = [
+                    'name' => $filter['name'],
+                    'in' => 'query',
+                    'schema' => $schema,
+                ];
+            }
+
+            $params[] = ['$ref' => '#/components/parameters/SortParam'];
+            $params[] = ['$ref' => '#/components/parameters/DirectionParam'];
+
             $paths[$base] = [
                 'get' => [
                     'tags' => [$res['tag']],
-                    'summary' => "List {$res['tag']} (paginated JSON when Accept: application/json)",
+                    'summary' => $res['path'] === 'lessons'
+                        ? "List {$res['tag']} (omits heavy content_en/content_hi blobs; paginated JSON when Accept: application/json)"
+                        : "List {$res['tag']} (paginated JSON when Accept: application/json)",
                     'parameters' => $params,
                     'responses' => [
                         '200' => [
@@ -209,13 +238,14 @@ class OpenApiSpecBuilder
                                 ],
                             ],
                         ],
-                        '302' => ['description' => 'Unauthenticated redirect to /admin/login'],
+                        '401' => ['description' => 'Unauthenticated JSON response'],
                         '403' => ['description' => 'Authenticated user is not an active admin'],
+                        '429' => ['description' => 'Rate limit exceeded (120/min)'],
                     ],
                 ],
                 'post' => [
                     'tags' => [$res['tag']],
-                    'summary' => "Create a new {$res['tag']} record",
+                    'summary' => "Create a new {$res['tag']} record (201 JSON when Accept: application/json)",
                     'requestBody' => [
                         'required' => true,
                         'content' => [
@@ -225,8 +255,12 @@ class OpenApiSpecBuilder
                         ],
                     ],
                     'responses' => [
-                        '302' => ['description' => "Created and redirected to {$base}"],
+                        '201' => ['description' => 'Created JSON response { message, data }'],
+                        '302' => ['description' => "Created and redirected to {$base} (HTML)"],
+                        '401' => ['description' => 'Unauthenticated JSON response'],
+                        '403' => ['description' => 'Authenticated user is not an active admin'],
                         '422' => ['description' => 'Validation error'],
+                        '429' => ['description' => 'Rate limit exceeded (120/min)'],
                     ],
                 ],
             ];
@@ -234,7 +268,7 @@ class OpenApiSpecBuilder
             $paths[$item] = [
                 'put' => [
                     'tags' => [$res['tag']],
-                    'summary' => "Update an existing {$res['tag']} record",
+                    'summary' => "Update an existing {$res['tag']} record (200 JSON when Accept: application/json)",
                     'parameters' => [['$ref' => '#/components/parameters/IdPathParam']],
                     'requestBody' => [
                         'required' => true,
@@ -245,18 +279,27 @@ class OpenApiSpecBuilder
                         ],
                     ],
                     'responses' => [
-                        '302' => ['description' => "Updated and redirected to {$base}"],
+                        '200' => ['description' => 'Updated JSON response { message, data }'],
+                        '302' => ['description' => "Updated and redirected to {$base} (HTML)"],
+                        '401' => ['description' => 'Unauthenticated JSON response'],
+                        '403' => ['description' => 'Authenticated user is not an active admin'],
                         '404' => ['description' => 'Record not found'],
-                        '422' => ['description' => 'Validation error'],
+                        '422' => ['description' => 'Validation error or self/last-admin guard rejection'],
+                        '429' => ['description' => 'Rate limit exceeded (120/min)'],
                     ],
                 ],
                 'delete' => [
                     'tags' => [$res['tag']],
-                    'summary' => "Delete an existing {$res['tag']} record",
+                    'summary' => "Delete an existing {$res['tag']} record (200 JSON when Accept: application/json)",
                     'parameters' => [['$ref' => '#/components/parameters/IdPathParam']],
                     'responses' => [
-                        '302' => ['description' => "Deleted and redirected to {$base}"],
+                        '200' => ['description' => 'Deleted JSON response { message }'],
+                        '302' => ['description' => "Deleted and redirected to {$base} (HTML)"],
+                        '401' => ['description' => 'Unauthenticated JSON response'],
+                        '403' => ['description' => 'Authenticated user is not an active admin'],
                         '404' => ['description' => 'Record not found'],
+                        '422' => ['description' => 'Operation rejected (self-delete or last active admin guard)'],
+                        '429' => ['description' => 'Rate limit exceeded (120/min)'],
                     ],
                 ],
             ];
@@ -455,7 +498,7 @@ class OpenApiSpecBuilder
                 'properties' => [
                     'name' => ['type' => 'string'],
                     'email' => ['type' => 'string', 'format' => 'email'],
-                    'password' => ['type' => 'string', 'format' => 'password', 'nullable' => true],
+                    'password' => ['type' => 'string', 'format' => 'password', 'minLength' => 12, 'nullable' => true, 'description' => 'Min 12 chars with upper, lower, number, and symbol (required on create).'],
                     'password_confirmation' => ['type' => 'string', 'format' => 'password', 'nullable' => true],
                     'role' => ['type' => 'string', 'enum' => ['admin', 'editor', 'student']],
                     'preferred_locale' => ['type' => 'string', 'enum' => ['en', 'hi']],

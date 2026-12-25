@@ -9,6 +9,7 @@ use App\Models\Subject;
 use App\Services\Content\NavigationService;
 use App\Support\PaginationHelper;
 use App\Support\SeoMeta;
+use App\Support\SqlHelper;
 use Illuminate\View\View;
 
 class SearchController extends Controller
@@ -25,8 +26,8 @@ class SearchController extends Controller
             $subjects = Subject::query()
                 ->published()
                 ->where(function ($builder) use ($query): void {
-                    $builder->where('name_en', 'like', "%{$query}%")
-                        ->orWhere('name_hi', 'like', "%{$query}%");
+                    SqlHelper::whereLike($builder, 'name_en', $query);
+                    SqlHelper::whereLike($builder, 'name_hi', $query, or: true);
                 })
                 ->ordered()
                 ->limit(10)
@@ -35,10 +36,10 @@ class SearchController extends Controller
             $lessonQuery = Lesson::query()
                 ->published()
                 ->where(function ($builder) use ($query): void {
-                    $builder->where('title_en', 'like', "%{$query}%")
-                        ->orWhere('title_hi', 'like', "%{$query}%")
-                        ->orWhere('summary_en', 'like', "%{$query}%")
-                        ->orWhere('summary_hi', 'like', "%{$query}%");
+                    SqlHelper::whereLike($builder, 'title_en', $query);
+                    SqlHelper::whereLike($builder, 'title_hi', $query, or: true);
+                    SqlHelper::whereLike($builder, 'summary_en', $query, or: true);
+                    SqlHelper::whereLike($builder, 'summary_hi', $query, or: true);
                 })
                 ->with('topic.chapter.subject')
                 ->ordered();

@@ -19,14 +19,30 @@ class QuestionController extends Controller
 
     public function index(Request $request): View|JsonResponse
     {
-        $query = Question::query()->latest('updated_at')->with('subject')->withCount('options');
-        $records = $this->applyIndexFilters($query, $request, ['question_en', 'question_hi'])
-            ->paginate($this->perPage())
+        $query = Question::query()->with('subject')->withCount('options');
+        $records = $this->applyIndexFilters(
+            $query,
+            $request,
+            ['question_en', 'question_hi'],
+            hasStatus: true,
+            exactFilters: [
+                'subject_id' => 'subject_id',
+                'chapter_id' => 'chapter_id',
+                'topic_id' => 'topic_id',
+                'difficulty' => 'difficulty',
+            ],
+            allowedSorts: ['updated_at', 'id', 'difficulty'],
+            defaultSort: 'updated_at',
+            defaultDirection: 'desc',
+        )
+            ->paginate($this->perPage($request))
             ->withQueryString();
 
         if ($request->wantsJson()) {
             return $this->respondPaginated($request, $records, __('admin.nav.questions'), []);
         }
+
+        $subjects = Subject::query()->ordered()->pluck('name_en', 'id')->all();
 
         $rows = $records->getCollection()->map(fn (Question $item): array => [
             'primary' => str($item->question_en)->limit(80)->toString(),
@@ -47,6 +63,18 @@ class QuestionController extends Controller
             'createUrl' => route('admin.questions.create'),
             'filterAction' => route('admin.questions.index'),
             'statusOptions' => $this->statusOptions(),
+            'filters' => [
+                ['name' => 'subject_id', 'label' => __('admin.form.subject'), 'options' => $subjects],
+                ['name' => 'chapter_id', 'label' => __('admin.form.chapter'), 'options' => $this->chapterOptions()],
+                ['name' => 'topic_id', 'label' => __('admin.form.topic'), 'options' => $this->topicOptions()],
+                ['name' => 'difficulty', 'label' => __('admin.form.difficulty'), 'options' => $this->difficultyOptions()],
+            ],
+            'sortOptions' => [
+                'updated_at' => __('admin.actions.sort_updated'),
+                'difficulty' => __('admin.form.difficulty'),
+                'id' => __('admin.actions.sort_newest'),
+            ],
+            'directionOptions' => $this->sortDirectionOptions(),
         ]);
     }
 
@@ -63,16 +91,14 @@ class QuestionController extends Controller
         ]);
     }
 
-    public function store(QuestionRequest $request): RedirectResponse
+    public function store(QuestionRequest $request): RedirectResponse|JsonResponse
     {
         $data = $request->validated();
         $data['created_by'] = $request->user()?->id;
 
-        Question::query()->create($data);
+        $question = Question::query()->create($data);
 
-        return redirect()
-            ->route('admin.questions.index')
-            ->with('success', __('admin.actions.created', ['item' => 'Question']));
+        return $this->respondCreated($request, $question, 'admin.questions.index', __('admin.form.question'));
     }
 
     public function edit(Question $question): View
@@ -88,22 +114,18 @@ class QuestionController extends Controller
         ]);
     }
 
-    public function update(QuestionRequest $request, Question $question): RedirectResponse
+    public function update(QuestionRequest $request, Question $question): RedirectResponse|JsonResponse
     {
         $question->update($request->validated());
 
-        return redirect()
-            ->route('admin.questions.index')
-            ->with('success', __('admin.actions.updated', ['item' => 'Question']));
+        return $this->respondUpdated($request, $question->fresh(), 'admin.questions.index', __('admin.form.question'));
     }
 
-    public function destroy(Question $question): RedirectResponse
+    public function destroy(Request $request, Question $question): RedirectResponse|JsonResponse
     {
         $question->delete();
 
-        return redirect()
-            ->route('admin.questions.index')
-            ->with('success', __('admin.actions.deleted', ['item' => 'Question']));
+        return $this->respondDeleted($request, 'admin.questions.index', __('admin.form.question'));
     }
 
     /**
@@ -112,9 +134,9 @@ class QuestionController extends Controller
     private function difficultyOptions(): array
     {
         return [
-            'easy' => 'Easy',
-            'medium' => 'Medium',
-            'hard' => 'Hard',
+            'easy' => __('admin.difficulty.easy'),
+            'medium' => __('admin.difficulty.medium'),
+            'hard' => __('admin.difficulty.hard'),
         ];
     }
 

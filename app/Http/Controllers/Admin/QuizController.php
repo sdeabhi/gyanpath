@@ -12,6 +12,7 @@ use App\Models\Subject;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class QuizController extends Controller
@@ -20,14 +21,28 @@ class QuizController extends Controller
 
     public function index(Request $request): View|JsonResponse
     {
-        $query = Quiz::query()->ordered()->with('subject')->withCount('questions');
-        $records = $this->applyIndexFilters($query, $request, ['title_en', 'title_hi', 'slug'])
-            ->paginate($this->perPage())
+        $query = Quiz::query()->with('subject')->withCount('questions');
+        $records = $this->applyIndexFilters(
+            $query,
+            $request,
+            ['title_en', 'title_hi', 'slug'],
+            hasStatus: true,
+            exactFilters: [
+                'subject_id' => 'subject_id',
+                'chapter_id' => 'chapter_id',
+            ],
+            allowedSorts: ['sort_order', 'title_en', 'updated_at', 'id'],
+            defaultSort: 'sort_order',
+            defaultDirection: 'asc',
+        )
+            ->paginate($this->perPage($request))
             ->withQueryString();
 
         if ($request->wantsJson()) {
             return $this->respondPaginated($request, $records, __('admin.nav.quizzes'), []);
         }
+
+        $subjects = Subject::query()->ordered()->pluck('name_en', 'id')->all();
 
         $rows = $records->getCollection()->map(fn (Quiz $item): array => [
             'primary' => $item->title_en,
@@ -48,6 +63,16 @@ class QuizController extends Controller
             'createUrl' => route('admin.quizzes.create'),
             'filterAction' => route('admin.quizzes.index'),
             'statusOptions' => $this->statusOptions(),
+            'filters' => [
+                ['name' => 'subject_id', 'label' => __('admin.form.subject'), 'options' => $subjects],
+                ['name' => 'chapter_id', 'label' => __('admin.form.chapter'), 'options' => $this->chapterOptions()],
+            ],
+            'sortOptions' => [
+                'sort_order' => __('admin.actions.sort_order_label'),
+                'title_en' => __('admin.actions.sort_name'),
+                'updated_at' => __('admin.actions.sort_updated'),
+            ],
+            'directionOptions' => $this->sortDirectionOptions(),
         ]);
     }
 
@@ -64,7 +89,7 @@ class QuizController extends Controller
         ]);
     }
 
-    public function store(QuizRequest $request): RedirectResponse
+    public function store(QuizRequest $request): RedirectResponse|JsonResponse
     {
         $data = $request->validated();
         $questionIds = $data['questions'] ?? [];
@@ -74,12 +99,14 @@ class QuizController extends Controller
             $data['published_at'] = now();
         }
 
-        $quiz = Quiz::query()->create($data);
-        $this->syncQuestions($quiz, $questionIds);
+        $quiz = DB::transaction(function () use ($data, $questionIds): Quiz {
+            $quiz = Quiz::query()->create($data);
+            $this->syncQuestions($quiz, $questionIds);
 
-        return redirect()
-            ->route('admin.quizzes.index')
-            ->with('success', __('admin.actions.created', ['item' => 'Quiz']));
+            return $quiz;
+        });
+
+        return $this->respondCreated($request, $quiz->loadCount('questions'), 'admin.quizzes.index', __('admin.form.quiz'));
     }
 
     public function edit(Quiz $quiz): View
@@ -95,7 +122,7 @@ class QuizController extends Controller
         ]);
     }
 
-    public function update(QuizRequest $request, Quiz $quiz): RedirectResponse
+    public function update(QuizRequest $request, Quiz $quiz): RedirectResponse|JsonResponse
     {
         $data = $request->validated();
         $questionIds = $data['questions'] ?? [];
@@ -105,21 +132,19 @@ class QuizController extends Controller
             $data['published_at'] = now();
         }
 
-        $quiz->update($data);
-        $this->syncQuestions($quiz, $questionIds);
+        DB::transaction(function () use ($quiz, $data, $questionIds): void {
+            $quiz->update($data);
+            $this->syncQuestions($quiz, $questionIds);
+        });
 
-        return redirect()
-            ->route('admin.quizzes.index')
-            ->with('success', __('admin.actions.updated', ['item' => 'Quiz']));
+        return $this->respondUpdated($request, $quiz->fresh()->loadCount('questions'), 'admin.quizzes.index', __('admin.form.quiz'));
     }
 
-    public function destroy(Quiz $quiz): RedirectResponse
+    public function destroy(Request $request, Quiz $quiz): RedirectResponse|JsonResponse
     {
         $quiz->delete();
 
-        return redirect()
-            ->route('admin.quizzes.index')
-            ->with('success', __('admin.actions.deleted', ['item' => 'Quiz']));
+        return $this->respondDeleted($request, 'admin.quizzes.index', __('admin.form.quiz'));
     }
 
     /**

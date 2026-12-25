@@ -8,6 +8,7 @@ use App\Http\Controllers\Frontend\LessonController;
 use App\Http\Controllers\Frontend\LocaleController;
 use App\Http\Controllers\Frontend\PageController;
 use App\Http\Controllers\Frontend\QuizController;
+use App\Http\Controllers\Frontend\RobotsController;
 use App\Http\Controllers\Frontend\SearchController;
 use App\Http\Controllers\Frontend\SitemapController;
 use App\Http\Controllers\Frontend\SubjectController;
@@ -28,7 +29,10 @@ Route::get('/lessons/{lesson:slug}', [LessonController::class, 'show'])->name('l
 Route::get('/quizzes', [QuizController::class, 'index'])->name('quizzes.index');
 Route::get('/quizzes/{quiz:slug}', [QuizController::class, 'show'])->name('quizzes.show');
 
-Route::get('/search', SearchController::class)->name('search');
+Route::get('/search', SearchController::class)
+    ->middleware('throttle:search')
+    ->name('search');
+Route::get('/robots.txt', RobotsController::class)->name('robots');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
 Route::get('/api/docs', [ApiDocsController::class, 'index'])->name('api.docs');

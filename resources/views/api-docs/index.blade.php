@@ -11,7 +11,7 @@
     <div id="swagger-ui"></div>
 
     <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         function getCookie(name) {
             const match = document.cookie.match(new RegExp('(^|;\\s*)(' + name + ')=([^;]*)'));
             return match ? decodeURIComponent(match[3]) : null;

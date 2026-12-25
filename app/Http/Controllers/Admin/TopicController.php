@@ -17,9 +17,18 @@ class TopicController extends Controller
 
     public function index(Request $request): View|JsonResponse
     {
-        $query = Topic::query()->ordered()->with('chapter.subject')->withCount('lessons');
-        $records = $this->applyIndexFilters($query, $request, ['title_en', 'title_hi', 'slug'])
-            ->paginate($this->perPage())
+        $query = Topic::query()->with('chapter.subject')->withCount('lessons');
+        $records = $this->applyIndexFilters(
+            $query,
+            $request,
+            ['title_en', 'title_hi', 'slug'],
+            hasStatus: true,
+            exactFilters: ['chapter_id' => 'chapter_id'],
+            allowedSorts: ['sort_order', 'title_en', 'updated_at', 'id'],
+            defaultSort: 'sort_order',
+            defaultDirection: 'asc',
+        )
+            ->paginate($this->perPage($request))
             ->withQueryString();
 
         if ($request->wantsJson()) {
@@ -45,6 +54,15 @@ class TopicController extends Controller
             'createUrl' => route('admin.topics.create'),
             'filterAction' => route('admin.topics.index'),
             'statusOptions' => $this->statusOptions(),
+            'filters' => [
+                ['name' => 'chapter_id', 'label' => __('admin.form.chapter'), 'options' => $this->chapterOptions()],
+            ],
+            'sortOptions' => [
+                'sort_order' => __('admin.actions.sort_order_label'),
+                'title_en' => __('admin.actions.sort_name'),
+                'updated_at' => __('admin.actions.sort_updated'),
+            ],
+            'directionOptions' => $this->sortDirectionOptions(),
         ]);
     }
 
@@ -58,13 +76,11 @@ class TopicController extends Controller
         ]);
     }
 
-    public function store(TopicRequest $request): RedirectResponse
+    public function store(TopicRequest $request): RedirectResponse|JsonResponse
     {
-        Topic::query()->create($request->validated());
+        $topic = Topic::query()->create($request->validated());
 
-        return redirect()
-            ->route('admin.topics.index')
-            ->with('success', __('admin.actions.created', ['item' => __('admin.form.topic')]));
+        return $this->respondCreated($request, $topic, 'admin.topics.index', __('admin.form.topic'));
     }
 
     public function edit(Topic $topic): View
@@ -77,22 +93,18 @@ class TopicController extends Controller
         ]);
     }
 
-    public function update(TopicRequest $request, Topic $topic): RedirectResponse
+    public function update(TopicRequest $request, Topic $topic): RedirectResponse|JsonResponse
     {
         $topic->update($request->validated());
 
-        return redirect()
-            ->route('admin.topics.index')
-            ->with('success', __('admin.actions.updated', ['item' => __('admin.form.topic')]));
+        return $this->respondUpdated($request, $topic->fresh(), 'admin.topics.index', __('admin.form.topic'));
     }
 
-    public function destroy(Topic $topic): RedirectResponse
+    public function destroy(Request $request, Topic $topic): RedirectResponse|JsonResponse
     {
         $topic->delete();
 
-        return redirect()
-            ->route('admin.topics.index')
-            ->with('success', __('admin.actions.deleted', ['item' => __('admin.form.topic')]));
+        return $this->respondDeleted($request, 'admin.topics.index', __('admin.form.topic'));
     }
 
     /**

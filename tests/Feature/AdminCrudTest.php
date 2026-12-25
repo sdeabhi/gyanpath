@@ -188,8 +188,8 @@ class AdminCrudTest extends TestCase
             ->post(route('admin.users.store'), [
                 'name' => 'Editor User',
                 'email' => 'editor@gyanpath.test',
-                'password' => 'SecretPass123',
-                'password_confirmation' => 'SecretPass123',
+                'password' => 'SecretPass@123',
+                'password_confirmation' => 'SecretPass@123',
                 'role' => UserRole::Editor->value,
                 'preferred_locale' => 'hi',
                 'is_active' => '1',

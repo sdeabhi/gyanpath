@@ -13,6 +13,8 @@
             @method('PUT')
         @endif
 
+        <x-admin.form.errors />
+
         <x-admin.form.section :title="__('admin.form.content_section')">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
                 <x-admin.form.input name="name_en" :label="__('admin.form.name_en')" :value="$category->name_en" required />

@@ -16,9 +16,17 @@ class TagController extends Controller
 
     public function index(Request $request): View|JsonResponse
     {
-        $query = Tag::query()->orderBy('name_en')->withCount('lessons');
-        $records = $this->applyIndexFilters($query, $request, ['name_en', 'name_hi', 'slug'], hasStatus: false)
-            ->paginate($this->perPage())
+        $query = Tag::query()->withCount('lessons');
+        $records = $this->applyIndexFilters(
+            $query,
+            $request,
+            ['name_en', 'name_hi', 'slug'],
+            hasStatus: false,
+            allowedSorts: ['name_en', 'updated_at', 'id'],
+            defaultSort: 'name_en',
+            defaultDirection: 'asc',
+        )
+            ->paginate($this->perPage($request))
             ->withQueryString();
 
         if ($request->wantsJson()) {
@@ -44,6 +52,11 @@ class TagController extends Controller
             'createUrl' => route('admin.tags.create'),
             'filterAction' => route('admin.tags.index'),
             'statusOptions' => null,
+            'sortOptions' => [
+                'name_en' => __('admin.actions.sort_name'),
+                'updated_at' => __('admin.actions.sort_updated'),
+            ],
+            'directionOptions' => $this->sortDirectionOptions(),
         ]);
     }
 
@@ -55,13 +68,11 @@ class TagController extends Controller
         ]);
     }
 
-    public function store(TagRequest $request): RedirectResponse
+    public function store(TagRequest $request): RedirectResponse|JsonResponse
     {
-        Tag::query()->create($request->validated());
+        $tag = Tag::query()->create($request->validated());
 
-        return redirect()
-            ->route('admin.tags.index')
-            ->with('success', __('admin.actions.created', ['item' => 'Tag']));
+        return $this->respondCreated($request, $tag, 'admin.tags.index', __('admin.form.tag'));
     }
 
     public function edit(Tag $tag): View
@@ -72,21 +83,17 @@ class TagController extends Controller
         ]);
     }
 
-    public function update(TagRequest $request, Tag $tag): RedirectResponse
+    public function update(TagRequest $request, Tag $tag): RedirectResponse|JsonResponse
     {
         $tag->update($request->validated());
 
-        return redirect()
-            ->route('admin.tags.index')
-            ->with('success', __('admin.actions.updated', ['item' => 'Tag']));
+        return $this->respondUpdated($request, $tag->fresh(), 'admin.tags.index', __('admin.form.tag'));
     }
 
-    public function destroy(Tag $tag): RedirectResponse
+    public function destroy(Request $request, Tag $tag): RedirectResponse|JsonResponse
     {
         $tag->delete();
 
-        return redirect()
-            ->route('admin.tags.index')
-            ->with('success', __('admin.actions.deleted', ['item' => 'Tag']));
+        return $this->respondDeleted($request, 'admin.tags.index', __('admin.form.tag'));
     }
 }

@@ -17,9 +17,21 @@ class QuestionOptionController extends Controller
 
     public function index(Request $request): View|JsonResponse
     {
-        $query = QuestionOption::query()->latest('updated_at')->with('question');
-        $records = $this->applyIndexFilters($query, $request, ['option_en', 'option_hi'], hasStatus: false)
-            ->paginate($this->perPage())
+        $query = QuestionOption::query()->with('question');
+        $records = $this->applyIndexFilters(
+            $query,
+            $request,
+            ['option_en', 'option_hi'],
+            hasStatus: false,
+            exactFilters: [
+                'question_id' => 'question_id',
+                'is_correct' => 'is_correct',
+            ],
+            allowedSorts: ['updated_at', 'sort_order', 'id'],
+            defaultSort: 'updated_at',
+            defaultDirection: 'desc',
+        )
+            ->paginate($this->perPage($request))
             ->withQueryString();
 
         if ($request->wantsJson()) {
@@ -48,6 +60,15 @@ class QuestionOptionController extends Controller
             'createUrl' => route('admin.question-options.create'),
             'filterAction' => route('admin.question-options.index'),
             'statusOptions' => null,
+            'filters' => [
+                ['name' => 'question_id', 'label' => __('admin.form.question'), 'options' => $this->questionOptions()],
+                ['name' => 'is_correct', 'label' => __('admin.modules.correct'), 'options' => ['1' => __('admin.modules.yes'), '0' => __('admin.modules.no')]],
+            ],
+            'sortOptions' => [
+                'updated_at' => __('admin.actions.sort_updated'),
+                'sort_order' => __('admin.actions.sort_order_label'),
+            ],
+            'directionOptions' => $this->sortDirectionOptions(),
         ]);
     }
 
@@ -60,13 +81,11 @@ class QuestionOptionController extends Controller
         ]);
     }
 
-    public function store(QuestionOptionRequest $request): RedirectResponse
+    public function store(QuestionOptionRequest $request): RedirectResponse|JsonResponse
     {
-        QuestionOption::query()->create($request->validated());
+        $option = QuestionOption::query()->create($request->validated());
 
-        return redirect()
-            ->route('admin.question-options.index')
-            ->with('success', __('admin.actions.created', ['item' => 'Question Option']));
+        return $this->respondCreated($request, $option, 'admin.question-options.index', __('admin.form.question_option'));
     }
 
     public function edit(QuestionOption $questionOption): View
@@ -78,22 +97,18 @@ class QuestionOptionController extends Controller
         ]);
     }
 
-    public function update(QuestionOptionRequest $request, QuestionOption $questionOption): RedirectResponse
+    public function update(QuestionOptionRequest $request, QuestionOption $questionOption): RedirectResponse|JsonResponse
     {
         $questionOption->update($request->validated());
 
-        return redirect()
-            ->route('admin.question-options.index')
-            ->with('success', __('admin.actions.updated', ['item' => 'Question Option']));
+        return $this->respondUpdated($request, $questionOption->fresh(), 'admin.question-options.index', __('admin.form.question_option'));
     }
 
-    public function destroy(QuestionOption $questionOption): RedirectResponse
+    public function destroy(Request $request, QuestionOption $questionOption): RedirectResponse|JsonResponse
     {
         $questionOption->delete();
 
-        return redirect()
-            ->route('admin.question-options.index')
-            ->with('success', __('admin.actions.deleted', ['item' => 'Question Option']));
+        return $this->respondDeleted($request, 'admin.question-options.index', __('admin.form.question_option'));
     }
 
     /**

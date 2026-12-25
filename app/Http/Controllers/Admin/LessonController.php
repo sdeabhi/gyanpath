@@ -11,6 +11,7 @@ use App\Models\Topic;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class LessonController extends Controller
@@ -19,9 +20,43 @@ class LessonController extends Controller
 
     public function index(Request $request): View|JsonResponse
     {
-        $query = Lesson::query()->latest('updated_at')->with('topic.chapter.subject');
-        $records = $this->applyIndexFilters($query, $request, ['title_en', 'title_hi', 'slug'])
-            ->paginate($this->perPage())
+        $query = Lesson::query()
+            ->select([
+                'id',
+                'topic_id',
+                'author_id',
+                'slug',
+                'content_type',
+                'title_en',
+                'title_hi',
+                'summary_en',
+                'summary_hi',
+                'meta_title_en',
+                'meta_title_hi',
+                'meta_description_en',
+                'meta_description_hi',
+                'reading_time_minutes',
+                'status',
+                'sort_order',
+                'published_at',
+                'created_at',
+                'updated_at',
+            ])
+            ->with('topic.chapter.subject');
+        $records = $this->applyIndexFilters(
+            $query,
+            $request,
+            ['title_en', 'title_hi', 'slug'],
+            hasStatus: true,
+            exactFilters: [
+                'topic_id' => 'topic_id',
+                'content_type' => 'content_type',
+            ],
+            allowedSorts: ['updated_at', 'sort_order', 'title_en', 'id'],
+            defaultSort: 'updated_at',
+            defaultDirection: 'desc',
+        )
+            ->paginate($this->perPage($request))
             ->withQueryString();
 
         if ($request->wantsJson()) {
@@ -47,6 +82,16 @@ class LessonController extends Controller
             'createUrl' => route('admin.lessons.create'),
             'filterAction' => route('admin.lessons.index'),
             'statusOptions' => $this->statusOptions(),
+            'filters' => [
+                ['name' => 'topic_id', 'label' => __('admin.form.topic'), 'options' => $this->topicOptions()],
+                ['name' => 'content_type', 'label' => __('admin.form.content_type'), 'options' => $this->contentTypeOptions()],
+            ],
+            'sortOptions' => [
+                'updated_at' => __('admin.actions.sort_updated'),
+                'title_en' => __('admin.actions.sort_name'),
+                'sort_order' => __('admin.actions.sort_order_label'),
+            ],
+            'directionOptions' => $this->sortDirectionOptions(),
         ]);
     }
 
@@ -63,7 +108,7 @@ class LessonController extends Controller
         ]);
     }
 
-    public function store(LessonRequest $request): RedirectResponse
+    public function store(LessonRequest $request): RedirectResponse|JsonResponse
     {
         $data = $request->validated();
         $tagIds = $data['tags'] ?? [];
@@ -74,12 +119,14 @@ class LessonController extends Controller
             $data['published_at'] = now();
         }
 
-        $lesson = Lesson::query()->create($data);
-        $lesson->tags()->sync($tagIds);
+        $lesson = DB::transaction(function () use ($data, $tagIds): Lesson {
+            $lesson = Lesson::query()->create($data);
+            $lesson->tags()->sync($tagIds);
 
-        return redirect()
-            ->route('admin.lessons.index')
-            ->with('success', __('admin.actions.created', ['item' => 'Lesson']));
+            return $lesson;
+        });
+
+        return $this->respondCreated($request, $lesson->load('tags'), 'admin.lessons.index', __('admin.form.lesson'));
     }
 
     public function edit(Lesson $lesson): View
@@ -95,7 +142,7 @@ class LessonController extends Controller
         ]);
     }
 
-    public function update(LessonRequest $request, Lesson $lesson): RedirectResponse
+    public function update(LessonRequest $request, Lesson $lesson): RedirectResponse|JsonResponse
     {
         $data = $request->validated();
         $tagIds = $data['tags'] ?? [];
@@ -105,21 +152,19 @@ class LessonController extends Controller
             $data['published_at'] = now();
         }
 
-        $lesson->update($data);
-        $lesson->tags()->sync($tagIds);
+        DB::transaction(function () use ($lesson, $data, $tagIds): void {
+            $lesson->update($data);
+            $lesson->tags()->sync($tagIds);
+        });
 
-        return redirect()
-            ->route('admin.lessons.index')
-            ->with('success', __('admin.actions.updated', ['item' => 'Lesson']));
+        return $this->respondUpdated($request, $lesson->fresh()->load('tags'), 'admin.lessons.index', __('admin.form.lesson'));
     }
 
-    public function destroy(Lesson $lesson): RedirectResponse
+    public function destroy(Request $request, Lesson $lesson): RedirectResponse|JsonResponse
     {
         $lesson->delete();
 
-        return redirect()
-            ->route('admin.lessons.index')
-            ->with('success', __('admin.actions.deleted', ['item' => 'Lesson']));
+        return $this->respondDeleted($request, 'admin.lessons.index', __('admin.form.lesson'));
     }
 
     /**
